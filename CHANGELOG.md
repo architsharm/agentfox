@@ -11,6 +11,11 @@ the file it came from.
 
 ## [Unreleased]
 
+### Added
+- **A Kubernetes self-hosting guide** with plain manifests for the gateway and
+  dashboard, their Secrets and Services, readiness probes, optional test Postgres and
+  OPA, connecting a repository, and database-upgrade steps.
+
 ### Changed
 - **The dashboard's dev-login variables moved to the `AGENTFOX_` prefix, with no
   fallback.** `dashboard/middleware.ts` now reads `AGENTFOX_DEV_SESSION_TOKEN` and
