@@ -76,5 +76,5 @@ def test_an_instruction_before_a_write_is_context_not_a_refusal(hook):
 
 def test_off_means_off(hook, monkeypatch):
     monkeypatch.setenv("AGENTFOX_DELIVERY", "off")
-    raw = (FIXTURES / "stop.json").read_text()
+    raw = (FIXTURES / "stop.json").read_text(encoding="utf-8")
     assert run("claude", "agent", raw).body == {}

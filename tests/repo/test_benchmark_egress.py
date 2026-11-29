@@ -37,7 +37,7 @@ def test_every_script_that_reaches_a_hosted_model_asks_first():
         str(p.relative_to(BENCHMARKS))
         for p in BENCHMARKS.rglob("*.py")
         if "_common" not in p.parts
-        and _SENDS.search(src := p.read_text())
+        and _SENDS.search(src := p.read_text(encoding="utf-8"))
         and "require_egress(" not in src
     ]
     assert offenders == []

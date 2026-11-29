@@ -16,7 +16,7 @@ WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "moni
 
 
 def _step() -> dict:
-    doc = yaml.safe_load(WORKFLOW.read_text())
+    doc = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     return doc["jobs"]["run"]["steps"][0]
 
 

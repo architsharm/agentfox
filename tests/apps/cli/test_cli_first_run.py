@@ -413,7 +413,7 @@ def test_something_else_on_the_port_is_not_called_another_serve(tmp_path, monkey
 
 
 def test_quickscan_installs_the_published_package_unless_asked_for_main():
-    script = (REPO / "scripts" / "quickscan.sh").read_text()
+    script = (REPO / "scripts" / "quickscan.sh").read_text(encoding="utf-8")
     assert 'PACKAGE="agentfox"' in script
     assert '--main) SOURCE="main"' in script
     assert 'pip install --quiet --disable-pip-version-check "$PACKAGE"' in script

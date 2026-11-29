@@ -33,7 +33,7 @@ def _literal(node: ast.AST) -> str | None:
 
 
 def _types_in(path: Path) -> set[str]:
-    tree = ast.parse(path.read_text())
+    tree = ast.parse(path.read_text(encoding="utf-8"))
     rel = path.relative_to(SRC).as_posix()
     found: set[str] = set()
     for node in ast.walk(tree):

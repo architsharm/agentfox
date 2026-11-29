@@ -23,7 +23,9 @@ from agentfox.platform.policy import PolicyDocument, PolicyInput
 from agentfox.platform.policy.engine import NativePolicyEngine
 
 FIXTURES = json.loads(
-    (Path(__file__).parent / "fixtures" / "translated_policy_tests.json").read_text()
+    (Path(__file__).parent / "fixtures" / "translated_policy_tests.json").read_text(
+        encoding="utf-8"
+    )
 )
 PACK_IDS = [
     "industry/enterprise",
@@ -55,7 +57,7 @@ MODULES = {pack_id: _module(pack_id) for pack_id in PACK_IDS}
 
 def _policies(pack_id: str) -> dict[str, PolicyDocument]:
     pack = packs.builtin_pack(pack_id)
-    docs = [PolicyDocument.from_yaml(p.read_text()) for p in pack.files("policies")]
+    docs = [PolicyDocument.from_yaml(p.read_text(encoding="utf-8")) for p in pack.files("policies")]
     return {doc.key: doc for doc in docs}
 
 

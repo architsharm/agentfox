@@ -186,7 +186,7 @@ def test_pyproject_force_includes_the_migrations_in_the_wheel():
     """
     from agentfox.core.config import REPO_ROOT
 
-    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     included = pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
     assert included["migrations"] == "agentfox/_migrations"
     assert included["alembic.ini"] == "agentfox/_alembic.ini"
@@ -221,13 +221,13 @@ def test_every_dockerfile_that_installs_the_package_copies_the_forced_includes()
 
     from agentfox.core.config import REPO_ROOT
 
-    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     forced = pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"]
 
     installs_the_package = re.compile(r"pip install\s+[\"']?\.")
     checked = 0
     for dockerfile in sorted(REPO_ROOT.glob("deploy/Dockerfile*")):
-        text = dockerfile.read_text()
+        text = dockerfile.read_text(encoding="utf-8")
         if not installs_the_package.search(text):
             continue
         checked += 1

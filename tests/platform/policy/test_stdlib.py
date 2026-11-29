@@ -27,24 +27,24 @@ def test_every_rego_module_has_its_tests_and_the_notice():
     for module in modules:
         assert (module.parent / f"{module.stem}_test.rego").is_file(), module.name
     for path in (STDLIB / "rego").glob("*.rego"):
-        assert NOTICE in path.read_text().splitlines()[0], path.name
+        assert NOTICE in path.read_text(encoding="utf-8").splitlines()[0], path.name
 
 
 def test_every_cedar_policy_has_its_tests_and_the_notice():
     policies = sorted((STDLIB / "cedar").glob("*.cedar"))
     assert len(policies) == 10
     for path in policies:
-        assert NOTICE in path.read_text().splitlines()[0], path.name
-        json.loads((path.parent / f"{path.stem}_test.json").read_text())
+        assert NOTICE in path.read_text(encoding="utf-8").splitlines()[0], path.name
+        json.loads((path.parent / f"{path.stem}_test.json").read_text(encoding="utf-8"))
 
 
 def test_the_schemas_parse_and_carry_the_license():
     schemas = sorted(SCHEMA.rglob("*.json"))
     assert len(schemas) == 9
     for path in schemas:
-        assert json.loads(path.read_text()).get("$schema"), path.name
+        assert json.loads(path.read_text(encoding="utf-8")).get("$schema"), path.name
     for directory in (STDLIB, SCHEMA):
-        text = (directory / "LICENSE").read_text()
+        text = (directory / "LICENSE").read_text(encoding="utf-8")
         assert "MIT License" in text and NOTICE in text
         assert (directory / "README.md").is_file()
 
