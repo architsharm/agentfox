@@ -19,6 +19,8 @@ the file it came from.
   silently stops auto-login and the `/dev/as/*` account switch during `next dev`.
 
 ### Fixed
+- `/api/attention` reports a shadow agent from its open registry finding only, so
+  resolving the finding removes it instead of leaving a duplicate attention item open.
 - `agents controls` and `agents list --stopped` exclude resumed agents while
   preserving quarantined and killed agents and their stop reasons.
 
