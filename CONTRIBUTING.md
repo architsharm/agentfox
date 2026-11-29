@@ -24,6 +24,13 @@ package (see [below](#vendored-wheels)):
 uvx pre-commit install
 ```
 
+### Windows checkouts
+
+The repository's `.gitattributes` keeps text files at LF in every working tree, including
+Windows. You do not need to change `core.autocrlf`: the checkout attributes take precedence,
+so vendored wheels and their diffs match the source byte for byte. Binary artifacts such as
+wheels and images are marked binary there.
+
 ## The contract: `just ci`
 
 `just ci` runs what [CI](.github/workflows/ci.yml) runs: ruff at CI's pinned version, the
