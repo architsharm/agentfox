@@ -12,6 +12,11 @@ the file it came from.
 ## [Unreleased]
 
 ### Changed
+- **Dashboard development auto-login is opt-in.** `next dev` signs in cookieless
+  requests only when `AGENTFOX_DEV_AUTO_LOGIN=1` is set alongside
+  `AGENTFOX_DEV_SESSION_TOKEN`; the token alone still powers `/dev/as/admin`, and
+  `/dev/as/fresh` is unchanged, so signed-out pages and the sign-in flow remain
+  reachable locally.
 - **The dashboard's dev-login variables moved to the `AGENTFOX_` prefix, with no
   fallback.** `dashboard/middleware.ts` now reads `AGENTFOX_DEV_SESSION_TOKEN` and
   `AGENTFOX_DEV_FRESH_TOKEN` (was `NOMETRIA_DEV_SESSION_TOKEN` /
