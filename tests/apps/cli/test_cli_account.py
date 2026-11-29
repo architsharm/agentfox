@@ -22,6 +22,7 @@ from agentfox.apps.cli.main import app
 from agentfox.apps.cli.wizard.backend import Remote
 from agentfox.core.db import session_scope
 from agentfox.core.models import Agent, ApprovalRequest, Finding, User
+from tests.conftest import as_user
 
 runner = CliRunner()
 
@@ -60,6 +61,72 @@ def account(client, monkeypatch):
 def _agent_id(slug: str) -> str:
     with session_scope() as session:
         return session.scalar(select(Agent.id).where(Agent.slug == slug))
+
+
+def _connect_project(client, repo="watch", name="Watch Agent") -> None:
+    """`agentfox init --key` reporting one agent from ``repo`` to the in-process API."""
+    key = client.get("/api/onboarding/key", headers=as_user("admin@example.com")).json()["value"]
+    structure = {
+        "sources": [],
+        "agents": [{"id": "ag-1", "name": name, "model": "gpt-4o-mini", "sourceIds": []}],
+        "tools": [{"id": "t1", "name": f"{repo}_lookup", "agentId": "ag-1", "systemId": "s"}],
+        "systems": [{"id": "s", "name": "Orders", "kind": "database"}],
+    }
+    response = client.post(
+        "/api/onboarding/runner/connect",
+        json={"structure": structure, "project": repo},
+        headers={"Authorization": f"Bearer {key}"},
+    )
+    assert response.status_code == 200, response.text
+
+
+def test_disconnect_asks_before_emptying_guardrails(account, client):
+    _connect_project(client)
+
+    result = runner.invoke(app, ["disconnect", "watch"], input="n\n")
+
+    assert result.exit_code == 1
+    assert "nothing disconnected" in result.output
+    assert not any(
+        method == "DELETE" and path.startswith("/api/projects/") for method, path in account
+    )
+
+
+def test_disconnect_removes_the_project_through_the_account(account, client):
+    _connect_project(client)
+    applied = client.post(
+        "/api/policies/libraries/basic/apply",
+        json={"agents": ["watch-agent"], "project": "watch"},
+        headers=as_user("admin@example.com"),
+    )
+    assert applied.status_code == 200, applied.text
+
+    result = runner.invoke(app, ["disconnect", "watch", "--yes"])
+
+    assert result.exit_code == 0, result.output
+    assert ("DELETE", "/api/projects/watch") in account
+    assert "agents removed  watch-agent" in result.output
+    assert "restorable      watch-agent" in result.output
+    assert "restore-guardrails" in result.output
+
+    listed = runner.invoke(app, ["agents", "list"])
+    assert listed.exit_code == 0, listed.output
+    assert "watch-agent" not in listed.output
+    everything = runner.invoke(app, ["agents", "list", "--all"])
+    assert everything.exit_code == 0, everything.output
+    assert "watch-agent" in everything.output
+
+
+def test_disconnect_needs_an_account(monkeypatch, tmp_path):
+    monkeypatch.delenv("AGENTFOX_API_KEY", raising=False)
+    monkeypatch.delenv("AGENTFOX_API_TOKEN", raising=False)
+    monkeypatch.delenv("AGENTFOX_URL", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["disconnect", "watch", "--yes"])
+
+    assert result.exit_code == 2
+    assert "agentfox login" in result.output
 
 
 def test_findings_come_from_the_account_and_say_so(account):
