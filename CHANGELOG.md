@@ -11,6 +11,12 @@ the file it came from.
 
 ## [Unreleased]
 
+### Added
+- **`agentfox disconnect <project>`** disconnects an account-connected project from
+  the command line. After confirmation (or `--yes`), it calls the same
+  `DELETE /api/projects/{project}` route as the dashboard and prints the agents removed
+  plus the agents whose emptied guardrails can be restored after reconnecting.
+
 ### Changed
 - **The dashboard's dev-login variables moved to the `AGENTFOX_` prefix, with no
   fallback.** `dashboard/middleware.ts` now reads `AGENTFOX_DEV_SESSION_TOKEN` and
