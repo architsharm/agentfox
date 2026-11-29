@@ -19,9 +19,9 @@ the file it came from.
   silently stops auto-login and the `/dev/as/*` account switch during `next dev`.
 
 ### Fixed
-- **Agents registered without an environment inherit the gateway's configured
+- **New agents registered without an environment inherit the gateway's configured
   environment** (`Settings.environment`, itself `development` by default) rather than
-  being labelled `production`; an explicit environment is unchanged.
+  being labelled `production`; an explicit or already-registered environment is unchanged.
 - `agents controls` and `agents list --stopped` exclude resumed agents while
   preserving quarantined and killed agents and their stop reasons.
 
