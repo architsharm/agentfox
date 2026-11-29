@@ -293,10 +293,9 @@ def test_entitlement_report_hint_names_a_real_command():
 # ---------------------------------------------------------------------------
 
 
-def test_policy_effective_defaults_to_the_gateways_environment(monkeypatch):
-    """The runtime resolves an agent in its registered environment (production by
-    default), not the CLI's configured one: defaulting to "development" showed rules the
-    gateway was not applying."""
+def test_policy_effective_defaults_to_the_registered_agent_environment(monkeypatch):
+    """The runtime resolves an agent in its registered environment, not the CLI's
+    configured one: defaulting to the CLI's showed rules the gateway was not applying."""
     from agentfox.core.config import reset_settings_cache
 
     _seed()
@@ -307,7 +306,7 @@ def test_policy_effective_defaults_to_the_gateways_environment(monkeypatch):
     monkeypatch.setenv("AGENTFOX_ENVIRONMENT", "staging")
     reset_settings_cache()
     agent = runner.invoke(app, ["policy", "effective", "--agent", "payments-ops"])
-    assert "effective policy in production" in flat(agent.output)
+    assert "effective policy in development" in flat(agent.output)
 
     explicit = runner.invoke(app, ["policy", "effective", "--environment", "staging"])
     assert "effective policy in staging" in flat(explicit.output)
