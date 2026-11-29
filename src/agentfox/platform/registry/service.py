@@ -120,12 +120,16 @@ def register_agent(
     """
     slug = agent_slug(session, slug)
     agent = _get_or_create(session, Agent, slug=slug)
+    is_new = agent in session.new
 
     agent.name = name or agent.name or slug
     agent.purpose = purpose or agent.purpose
     agent.owner_email = owner_email or agent.owner_email
     agent.owner_team = owner_team or agent.owner_team
-    agent.environment = environment if environment is not None else get_settings().environment
+    if environment is not None:
+        agent.environment = environment
+    elif is_new:
+        agent.environment = get_settings().environment
     agent.risk_tier = risk_tier
     agent.framework = framework or agent.framework
     agent.project = project or agent.project
