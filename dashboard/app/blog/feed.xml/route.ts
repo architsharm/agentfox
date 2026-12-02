@@ -24,7 +24,7 @@ export function GET(): Response {
       <guid isPermaLink="true">${url}</guid>
       <pubDate>${new Date(`${p.published}T09:00:00Z`).toUTCString()}</pubDate>
       <category>${esc(p.tag)}</category>
-      <author>noreply@useagentfox.com (${esc(AUTHOR.name)})</author>
+      <author>noreply@agentfox.tech (${esc(AUTHOR.name)})</author>
       <description>${esc(p.description)}</description>
     </item>`;
     })

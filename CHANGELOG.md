@@ -11,6 +11,11 @@ the file it came from.
 
 ## [Unreleased]
 
+### Changed
+- **AgentFox Cloud and the docs moved to agentfox.tech.** Every link the CLI, README and
+  packages print now points there. useagentfox.com is still recognised as Cloud, so a
+  project set up against the old address keeps working.
+
 ## [0.5.4] - 2026-11-19
 
 ### Added

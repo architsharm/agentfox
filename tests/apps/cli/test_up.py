@@ -944,7 +944,7 @@ def test_the_summary_names_what_was_set_up(project):
 
 def test_cloud_target_on_a_server_of_your_own_never_links_to_cloud(project, cloud):
     # Found by the round-3 audit: `--target cloud --api-url http://127.0.0.1:...`
-    # printed useagentfox.com links for the key and the dashboard.
+    # printed agentfox.tech links for the key and the dashboard.
     result = _up(
         str(project),
         "--yes",
@@ -959,7 +959,7 @@ def test_cloud_target_on_a_server_of_your_own_never_links_to_cloud(project, clou
     )
     assert result.exit_code == 0, result.output
     flat = " ".join(result.output.split())
-    assert "useagentfox.com" not in flat
+    assert "agentfox.tech" not in flat
     assert "not AgentFox Cloud's gateway" in flat
     assert "No dashboard address for http://127.0.0.1:8412" in flat
     saved = json.loads((project / ".agentfox" / "up.json").read_text())
@@ -989,11 +989,12 @@ def test_cloud_target_on_clouds_gateway_links_to_clouds_dashboard(project, cloud
     ("url", "cloud_gateway"),
     [
         ("https://guardrails-api.vercel.app", True),
-        ("https://api.useagentfox.com/", True),
+        ("https://api.agentfox.tech/", True),
+        ("https://agentfox.tech", True),
         ("https://useagentfox.com", True),
         ("http://127.0.0.1:8412", False),
         ("http://localhost:8080", False),
-        ("https://useagentfox.com.evil.test", False),
+        ("https://agentfox.tech.evil.test", False),
         ("https://gw.acme.test", False),
         ("", False),
     ],

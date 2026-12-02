@@ -1,7 +1,7 @@
 # Design and contributor documentation
 
 **Using AgentFox?** The user documentation (install, quickstart, guides, CLI and API reference,
-self-hosting) lives on the website at [useagentfox.com/docs](https://useagentfox.com/docs), and its
+self-hosting) lives on the website at [agentfox.tech/docs](https://agentfox.tech/docs), and its
 source is in [`dashboard/app/docs/`](../dashboard/app/docs/). This directory holds the material
 behind the product: how it is built, why it is built that way, and how its numbers were measured.
 

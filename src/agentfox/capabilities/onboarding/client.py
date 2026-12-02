@@ -233,7 +233,7 @@ def report(api: Any, console: Console, root: Path, server: str, key: str) -> dic
         # Found what it was looking for: the full list of shapes would bury the result.
         console.print(
             "[dim]Missing an agent or tool? What mapping recognises: "
-            "https://useagentfox.com/docs/discover — then run this again.[/dim]\n"
+            "https://agentfox.tech/docs/discover — then run this again.[/dim]\n"
         )
     else:
         _print_missing_help(console)

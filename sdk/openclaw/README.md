@@ -1,7 +1,7 @@
 # AgentFox for OpenClaw
 
 An [OpenClaw](https://github.com/openclaw/openclaw) plugin that checks every tool call an
-OpenClaw agent makes against [AgentFox](https://useagentfox.com) before it runs. Shell
+OpenClaw agent makes against [AgentFox](https://agentfox.tech) before it runs. Shell
 commands, browser actions, file writes and the messages it sends on WhatsApp, Slack or
 Teams are allowed, blocked with a reason, or held for an approver.
 
