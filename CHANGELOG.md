@@ -19,6 +19,13 @@ the file it came from.
   silently stops auto-login and the `/dev/as/*` account switch during `next dev`.
 
 ### Fixed
+- **The Vertex provider's defaults are ones Google still serves.** `vertex_model` is now
+  `gemini-3.5-flash-lite` (was `gemini-2.0-flash`, retired 2026-06-01) and
+  `vertex_location` is the `us` multi-region (was `us-central1`, which serves no current
+  Gemini model). `global`, `us` and `eu` now resolve to Google's hosts for them.
+- Spend for current Gemini models is priced instead of reported as $0, and
+  `gemini-2.5-flash-lite` is no longer priced as `gemini-2.5-flash`. The Vertex provider
+  counts a model's thinking tokens as output, as Google bills them.
 - `agents controls` and `agents list --stopped` exclude resumed agents while
   preserving quarantined and killed agents and their stop reasons.
 

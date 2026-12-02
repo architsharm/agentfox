@@ -20,7 +20,7 @@ from agentfox.capabilities.evaluation.ragas_adapter import (
     score_dataset,
     score_sample,
 )
-from agentfox.core.config import get_settings
+from agentfox.core.config import Settings, get_settings
 from agentfox.exporters.prometheus import render_metrics
 from agentfox.frameworks.fastapi import (
     AgentFoxMiddleware,
@@ -28,7 +28,12 @@ from agentfox.frameworks.fastapi import (
     guard,
     install,
 )
-from agentfox.platform.providers import all_providers, available_providers, get_provider
+from agentfox.platform.providers import (
+    all_providers,
+    available_providers,
+    estimate_cost,
+    get_provider,
+)
 from tests.conftest import PII_TEXT
 
 # ---------------------------------------------------------------------------
@@ -95,6 +100,74 @@ def test_vertex_refuses_without_a_credential(monkeypatch):
     monkeypatch.setattr(settings, "allow_egress", True)
     provider = get_provider("vertex")
     assert not provider.available(), "no project configured"
+
+
+def test_the_vertex_defaults_are_ones_google_serves_and_the_model_has_a_price():
+    """The old defaults had outlived Google's support: `gemini-2.0-flash` was retired on
+    2026-06-01 and `us-central1` serves no current Gemini model. No current Gemini
+    model had a price either, so spend on one read $0."""
+    defaults = {k: Settings.model_fields[k].default for k in ("vertex_location", "vertex_model")}
+    assert defaults == {"vertex_location": "us", "vertex_model": "gemini-3.5-flash-lite"}
+    assert estimate_cost(defaults["vertex_model"], 1_000_000, 1_000_000) == pytest.approx(2.80)
+
+
+@pytest.mark.parametrize(
+    ("location", "host"),
+    [
+        ("global", "aiplatform.googleapis.com"),
+        ("us", "aiplatform.us.rep.googleapis.com"),
+        ("eu", "aiplatform.eu.rep.googleapis.com"),
+        ("asia-south1", "asia-south1-aiplatform.googleapis.com"),
+    ],
+)
+def test_the_vertex_url_uses_googles_host_for_the_location(monkeypatch, location, host):
+    """Only a single region is `<region>-aiplatform`; the default location is not one."""
+    settings = get_settings()
+    monkeypatch.setattr(settings, "vertex_project", "p")
+    monkeypatch.setattr(settings, "vertex_location", location)
+    assert get_provider("vertex")._url("gemini-3.5-flash-lite") == (
+        f"https://{host}/v1/projects/p/locations/{location}"
+        "/publishers/google/models/gemini-3.5-flash-lite:generateContent"
+    )
+
+
+def test_a_vertex_reply_counts_the_models_thinking_as_output(monkeypatch):
+    """Gemini reports thinking apart from the reply and bills both as output, so spend
+    priced on the reply alone reads low for every model that thinks."""
+    import httpx
+
+    from agentfox.platform.providers import CompletionRequest, enterprise
+
+    usage = {"promptTokenCount": 1_000_000, "candidatesTokenCount": 400_000}
+    reply = {"candidates": [{"content": {"parts": [{"text": "ok"}]}}], "usageMetadata": usage}
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, json=reply)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    monkeypatch.setattr(enterprise, "http", lambda: client)
+    settings, provider = get_settings(), get_provider("vertex")
+    monkeypatch.setattr(settings, "vertex_project", "p")
+    monkeypatch.setattr(settings, "vertex_location", "us")
+    monkeypatch.setattr(settings, "vertex_model", "gemini-3.5-flash-lite")
+    monkeypatch.setattr(provider, "available", lambda: True)  # google-auth is an extra
+    monkeypatch.setattr(provider, "_token", lambda: "t")
+
+    def complete():
+        # "" is how a caller asks for the adapter's own default model.
+        return provider.complete(
+            CompletionRequest(messages=[{"role": "user", "content": "hi"}], model="")
+        )
+
+    assert complete().usage == {"input_tokens": 1_000_000, "output_tokens": 400_000}
+    usage["thoughtsTokenCount"] = 600_000
+    thought = complete()
+    assert thought.usage == {"input_tokens": 1_000_000, "output_tokens": 1_000_000}
+    assert thought.cost_usd == pytest.approx(0.30 + 2.50)
+    assert seen[0].startswith("https://aiplatform.us.rep.googleapis.com/")
+    assert seen[0].endswith("/models/gemini-3.5-flash-lite:generateContent")
 
 
 def test_litellm_does_not_require_a_key(monkeypatch):
