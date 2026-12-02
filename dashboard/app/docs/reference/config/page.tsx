@@ -507,13 +507,13 @@ const GROUPS: { id: string; title: string; rows: Row[] }[] = [
       {
         "key": "vertex_location",
         "env": "AGENTFOX_VERTEX_LOCATION",
-        "def": "us-central1",
-        "what": "Vertex region."
+        "def": "us",
+        "what": "Vertex location: global, the us or eu multi-region, or a single region."
       },
       {
         "key": "vertex_model",
         "env": "AGENTFOX_VERTEX_MODEL",
-        "def": "gemini-2.0-flash",
+        "def": "gemini-3.5-flash-lite",
         "what": "Vertex model."
       },
       {
