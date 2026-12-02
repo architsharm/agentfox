@@ -30,6 +30,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from agentfox.core import naming
+from agentfox.core.config import get_settings
 from agentfox.core.models import (
     TOOL_EFFECT_CLASSES,
     Agent,
@@ -100,7 +101,7 @@ def register_agent(
     purpose: str = "",
     owner_email: str | None = None,
     owner_team: str | None = None,
-    environment: str = "production",
+    environment: str | None = None,
     risk_tier: str = "limited",
     declared_models: list[str] | None = None,
     declared_tools: list[str] | None = None,
@@ -119,12 +120,16 @@ def register_agent(
     """
     slug = agent_slug(session, slug)
     agent = _get_or_create(session, Agent, slug=slug)
+    is_new = agent in session.new
 
     agent.name = name or agent.name or slug
     agent.purpose = purpose or agent.purpose
     agent.owner_email = owner_email or agent.owner_email
     agent.owner_team = owner_team or agent.owner_team
-    agent.environment = environment
+    if environment is not None:
+        agent.environment = environment
+    elif is_new:
+        agent.environment = get_settings().environment
     agent.risk_tier = risk_tier
     agent.framework = framework or agent.framework
     agent.project = project or agent.project

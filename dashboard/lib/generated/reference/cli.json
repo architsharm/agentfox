@@ -926,7 +926,7 @@
         "required": false,
         "multiple": false,
         "default": null,
-        "help": "Environment it runs in. Default: production, or its current one."
+        "help": "Environment it runs in. Default: the configured one, or its current one."
        },
        {
         "kind": "option",

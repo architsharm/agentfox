@@ -262,7 +262,7 @@ class AgentIn(BaseModel):
     purpose: str = ""
     owner_email: str | None = None
     owner_team: str | None = None
-    environment: str = "production"
+    environment: str | None = None
     risk_tier: str = "limited"
     declared_models: list[str] = Field(default_factory=list)
     declared_tools: list[str] = Field(default_factory=list)

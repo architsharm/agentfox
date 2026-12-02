@@ -39,6 +39,9 @@ the file it came from.
 - Spend for current Gemini models is priced instead of reported as $0, and
   `gemini-2.5-flash-lite` is no longer priced as `gemini-2.5-flash`. The Vertex provider
   counts a model's thinking tokens as output, as Google bills them.
+- **New agents registered without an environment inherit the gateway's configured
+  environment** (`Settings.environment`, itself `development` by default) rather than
+  being labelled `production`; an explicit or already-registered environment is unchanged.
 - `agents controls` and `agents list --stopped` exclude resumed agents while
   preserving quarantined and killed agents and their stop reasons.
 

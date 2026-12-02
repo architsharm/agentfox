@@ -294,9 +294,9 @@ def test_entitlement_report_hint_names_a_real_command():
 
 
 def test_policy_effective_defaults_to_the_gateways_environment(monkeypatch):
-    """The runtime resolves an agent in its registered environment (production by
-    default), not the CLI's configured one: defaulting to "development" showed rules the
-    gateway was not applying."""
+    """The runtime resolves an agent in its registered environment (production for the
+    seeded agents), not the CLI's configured one: defaulting to "development" showed rules
+    the gateway was not applying."""
     from agentfox.core.config import reset_settings_cache
 
     _seed()
