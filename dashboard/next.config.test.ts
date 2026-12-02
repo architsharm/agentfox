@@ -22,4 +22,14 @@ describe("next.config security headers", () => {
     expect(nextConfig.poweredByHeader).toBe(false);
     expect(nextConfig.productionBrowserSourceMaps).not.toBe(true);
   });
+
+  it("sends the product on useagentfox.com to agentfox.tech and leaves the website alone", async () => {
+    const hosted = (await nextConfig.redirects!()).filter((r: { has?: unknown }) => r.has);
+    expect(hosted.map((r: { source: string }) => r.source).sort()).toEqual(["/app/:path*", "/login"]);
+    for (const r of hosted as { has: { value: string }[]; destination: string }[]) {
+      expect(new RegExp(`^${r.has[0].value}$`).test("useagentfox.com")).toBe(true);
+      expect(new RegExp(`^${r.has[0].value}$`).test("agentfox.tech")).toBe(false);
+      expect(r.destination.startsWith("https://agentfox.tech/")).toBe(true);
+    }
+  });
 });
