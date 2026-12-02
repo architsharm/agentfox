@@ -6,7 +6,7 @@ import { publicPageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Self-host",
-  description: "Run the AgentFox gateway and dashboard yourself: Docker Compose, Render, or a Python app.",
+  description: "Run the AgentFox gateway and dashboard yourself: Docker Compose, Kubernetes, Render, or a Python app.",
   path: "/docs/self-host",
 });
 
@@ -80,6 +80,14 @@ export AGENTFOX_AUDIT_SIGNING_KEY="$(openssl rand -hex 32)"`}</Code>
           </p>
         </Step>
       </Steps>
+
+      <h2 id="kubernetes">Kubernetes</h2>
+      <p>
+        Use the{" "}
+        <a href="https://github.com/architsharm/agentfox/blob/main/docs/deployment/kubernetes.md">Kubernetes guide</a>{" "}
+        for plain manifests: a Secret, the gateway and dashboard Deployments and Services, probes, an optional
+        test Postgres StatefulSet, and upgrade steps. Bring a managed Postgres for real deployments.
+      </p>
 
       <h2 id="render">Render</h2>
       <p>

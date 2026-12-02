@@ -110,6 +110,7 @@ a quoted figure drifts from its source.
 | Document | What it is |
 |---|---|
 | [systemd.md](deployment/systemd.md) | The Python gateway as a reboot-persistent systemd user service, with separate database, evidence and signing-key storage. |
+| [kubernetes.md](deployment/kubernetes.md) | The gateway and dashboard as plain Kubernetes manifests, with secrets, services, probes, optional test Postgres and upgrades. |
 | [key-rotation.md](deployment/key-rotation.md) | Rotating the token encryption key and the audit signing key. |
 | [../deploy/README-dashboard.md](../deploy/README-dashboard.md) | Deploying the hosted dashboard, its shared secrets and the database migration state. |
 | [../deploy/model-server/README.md](../deploy/model-server/README.md) | Model-backed detectors on another machine, for a gateway that cannot hold weights. |

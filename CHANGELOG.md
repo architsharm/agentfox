@@ -11,6 +11,11 @@ the file it came from.
 
 ## [Unreleased]
 
+### Added
+- **A Kubernetes self-hosting guide** with plain manifests for the gateway and
+  dashboard, their Secrets and Services, readiness probes, optional test Postgres and
+  OPA, connecting a repository, and database-upgrade steps.
+
 ### Changed
 - **AgentFox Cloud and the docs moved to agentfox.tech.** Every link the CLI, README and
   packages print now points there. useagentfox.com is still recognised as Cloud, so a

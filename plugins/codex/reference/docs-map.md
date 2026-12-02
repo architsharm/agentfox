@@ -42,6 +42,7 @@ commit; `scripts/check/plugins.py` fails if a repo `.md` file is unclassified.
 | `docs/README.md` | the index of docs/: what each document is for and who it is for | Start here when you do not know which document answers a question |
 | `docs/getting-started.md` | the short path, then a linear first hour for a new user, ending with their own agent governed | Teaches; each step says what it proves; reference detail is in `docs/product-tour.md` |
 | `docs/deployment/systemd.md` | running the Python gateway as a reboot-persistent systemd user service, with separate database, evidence and signing-key storage | Self-hosters on Linux |
+| `docs/deployment/kubernetes.md` | running the gateway and dashboard on Kubernetes with plain manifests: secrets, services, probes, optional test Postgres and OPA, connecting agents and upgrades | Self-hosters on Kubernetes |
 | `docs/deployment/key-rotation.md` | rotating the token encryption and audit signing keys: `*_PREVIOUS` settings, `agentfox admin keys rotate`/`status`, the automatic `keys.rotate` job, what to do when rotation cannot finish | Anyone running a deployment |
 | `docs/evaluation/evidence-standards.md` | how to read any number in this repo, and the limits that apply before it | Read before quoting a benchmark |
 | `benchmarks/README.md` | which benchmark proves which claim | Index; quote numbers from the linked methodology only |
