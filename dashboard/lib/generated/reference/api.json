@@ -441,7 +441,7 @@
    "section": "v1/guard",
    "audience": "public",
    "summary": "Authorise a tool call.",
-   "description": "Authorise a tool call.\n\nAn argument's provenance comes from `provenance` when the caller declares it,\nand is otherwise inferred from `messages`, the conversation that led to the\ncall. With neither, the gateway has nothing to infer from and the arguments\ncount as untainted: taint rules cannot fire.",
+   "description": "Authorise a tool call.\n\nAn argument's provenance comes from `provenance` when the caller declares it,\nand is otherwise inferred from `messages`, the conversation that led to the\ncall. With neither, the gateway has nothing to infer from and the arguments\ncount as untainted: taint rules cannot fire.\n\nEvery decision returns HTTP 200, including ``verdict`` ``block``: this is a\ndecision API, so the caller reads the verdict and chooses whether to run the\ntool. An allow is ``verdict`` ``allow``; an escalation is ``verdict``\n``escalate`` with ``approval_id`` in the same 200 body. Unlike\n``/v1/mcp/call``, a block is not translated into an HTTP error here.",
    "params": [
     {
      "name": "authorization",
@@ -556,7 +556,13 @@
       "description": ""
      }
     ]
-   }
+   },
+   "responses": [
+    {
+     "status": "200",
+     "description": "The decision. An allow, a block and an escalation all return HTTP 200; read `verdict`. An escalation carries `approval_id`."
+    }
+   ]
   },
   {
    "method": "POST",
@@ -691,7 +697,7 @@
    "section": "v1/mcp",
    "audience": "public",
    "summary": "Govern one MCP call for callers that are not in-process Python.",
-   "description": "Govern one MCP call for callers that are not in-process Python.\n\nPre-call the arguments are authorised against the tool's capability and taint\nceiling; post-call the result is evaluated on the ``tool_result`` surface and\nreturned redacted where policy says so.",
+   "description": "Govern one MCP call for callers that are not in-process Python.\n\nPre-call the arguments are authorised against the tool's capability and taint\nceiling; post-call the result is evaluated on the ``tool_result`` surface and\nreturned redacted where policy says so.\n\nAn allow returns HTTP 200 with the governed ``result`` and decision fields. A\nblock returns HTTP 403 in the ``error`` envelope from ``_blocked_response``. An\nescalation is a refusal on this transport too: it returns the same HTTP 403\nenvelope with ``verdict`` ``escalate`` and ``approval_id``, not the 428 used by\nthe provider proxy routes. The difference from ``/v1/guard/tool_call`` is\ndeliberate: this route sits in front of an MCP client that expects an HTTP\nerror, while the guard route is a decision API whose caller reads the verdict.",
    "params": [
     {
      "name": "x-agentfox-agent",
@@ -746,7 +752,17 @@
       "description": ""
      }
     ]
-   }
+   },
+   "responses": [
+    {
+     "status": "200",
+     "description": "The call was allowed. The body carries the governed `result` and the decision fields."
+    },
+    {
+     "status": "403",
+     "description": "The call was refused. A block has `verdict` `block`; an escalation has `verdict` `escalate` and an `approval_id`."
+    }
+   ]
   },
   {
    "method": "POST",

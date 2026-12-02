@@ -39,6 +39,7 @@ type Route = {
   description: string;
   params: { name: string; in: string; required: boolean; type: string | null }[];
   body: { model: string; fields: { name: string; type: string; required: boolean; description: string }[] } | null;
+  responses?: { status: string; description: string }[];
 };
 
 const ROOT = cli.root as CliNode;
@@ -218,6 +219,24 @@ function RouteBlock({ route }: { route: Route }) {
                   {f.type}
                   {f.description && <span className="docs-muted"> — {f.description}</span>}
                 </td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      )}
+      {route.responses && route.responses.length > 0 && (
+        <div className="docs-table" tabIndex={0}><table className="docs-params">
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Response</th>
+            </tr>
+          </thead>
+          <tbody>
+            {route.responses.map((response) => (
+              <tr key={response.status}>
+                <td><code>{response.status}</code></td>
+                <td>{response.description}</td>
               </tr>
             ))}
           </tbody>

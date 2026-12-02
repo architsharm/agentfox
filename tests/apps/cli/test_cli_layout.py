@@ -1,9 +1,9 @@
-"""The CLI's visible shape: thirteen verbs in six panels, and nothing else.
+"""The CLI's visible shape: fifteen verbs in seven panels, and nothing else.
 
-`agentfox --help` lists thirteen verbs (see `src/agentfox/apps/cli/layout.py`). The
+`agentfox --help` lists fifteen verbs (see `src/agentfox/apps/cli/layout.py`). The
 pre-consolidation top-level names were removed; only the two protocol endpoints that
-installed configs call, `hooks run` and `mcp serve`, still resolve at their old paths,
-and `demo`, which gave its place in Start to `up`, still runs unlisted.
+installed configs call, `hooks run` and `mcp serve`, still resolve at their old paths.
+`demo` stays listed because the README sends people to it.
 """
 
 from __future__ import annotations
@@ -204,10 +204,10 @@ def test_help_lists_demo_and_says_where_the_hooks_are():
     assert runner.invoke(app, ["demo", "--help"]).exit_code == 0
 
 
-def test_visible_top_level_is_fourteen_or_fewer():
+def test_visible_top_level_is_fifteen_or_fewer():
     listed = ROOT.list_commands(ROOT.context_class(ROOT))
     visible = [name for name in listed if not ROOT.commands[name].hidden]
-    assert len(visible) <= 14, visible
+    assert len(visible) <= 15, visible
     assert visible == [name for name, _ in layout.VISIBLE if name in visible]
     assert set(visible) == {name for name, _ in layout.VISIBLE}
 

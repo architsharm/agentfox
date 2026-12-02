@@ -36,6 +36,7 @@ agents:
   purpose: Chat assistant that triages inbound customer support conversations, searches the
     knowledge base and opens tickets.
   owner_email: priya@example.com
+  environment: production
   owner_team: Platform Engineering
   risk_tier: limited
   framework: langgraph

@@ -89,6 +89,7 @@ def _decision(command: str) -> str:
         "agentfox capability grant payments-ops payments.transfer",
         "uv run agentfox capability revoke cap_01h2",
         "agentfox permit user alice 'crm:*'",
+        "agentfox disconnect watch --yes",
         "agentfox admin users create ops@example.com --role owner",
         "curl -X POST localhost:8080/api/identities/idn_1/capabilities -d '{}'",
         # Deciding an approval lets a held call run.
