@@ -1047,7 +1047,24 @@ class McpCallRequest(BaseModel):
     result: Any = None
 
 
-@router.post("/v1/mcp/call", summary="Govern an MCP tool call")
+@router.post(
+    "/v1/mcp/call",
+    summary="Govern an MCP tool call",
+    responses={
+        200: {
+            "description": (
+                "The call was allowed. The body carries the governed `result` and the "
+                "decision fields."
+            )
+        },
+        403: {
+            "description": (
+                "The call was refused. A block has `verdict` `block`; an escalation has "
+                "`verdict` `escalate` and an `approval_id`."
+            )
+        },
+    },
+)
 def mcp_call(
     payload: McpCallRequest,
     session: Session = Depends(db),
@@ -1060,6 +1077,14 @@ def mcp_call(
     Pre-call the arguments are authorised against the tool's capability and taint
     ceiling; post-call the result is evaluated on the ``tool_result`` surface and
     returned redacted where policy says so.
+
+    An allow returns HTTP 200 with the governed ``result`` and decision fields. A
+    block returns HTTP 403 in the ``error`` envelope from ``_blocked_response``. An
+    escalation is a refusal on this transport too: it returns the same HTTP 403
+    envelope with ``verdict`` ``escalate`` and ``approval_id``, not the 428 used by
+    the provider proxy routes. The difference from ``/v1/guard/tool_call`` is
+    deliberate: this route sits in front of an MCP client that expects an HTTP
+    error, while the guard route is a decision API whose caller reads the verdict.
     """
     from agentfox.frameworks.mcp import McpGovernor
 
@@ -1384,7 +1409,18 @@ def guard_content(
     return with_verdict_aliases(result)
 
 
-@router.post("/v1/guard/tool_call", summary="Authorise a tool call")
+@router.post(
+    "/v1/guard/tool_call",
+    summary="Authorise a tool call",
+    responses={
+        200: {
+            "description": (
+                "The decision. An allow, a block and an escalation all return HTTP 200; "
+                "read `verdict`. An escalation carries `approval_id`."
+            )
+        }
+    },
+)
 def guard_tool_call(
     payload: GuardToolCallRequest,
     session: Session = Depends(db),
@@ -1396,6 +1432,12 @@ def guard_tool_call(
     and is otherwise inferred from `messages`, the conversation that led to the
     call. With neither, the gateway has nothing to infer from and the arguments
     count as untainted: taint rules cannot fire.
+
+    Every decision returns HTTP 200, including ``verdict`` ``block``: this is a
+    decision API, so the caller reads the verdict and chooses whether to run the
+    tool. An allow is ``verdict`` ``allow``; an escalation is ``verdict``
+    ``escalate`` with ``approval_id`` in the same 200 body. Unlike
+    ``/v1/mcp/call``, a block is not translated into an HTTP error here.
     """
     return authorise_tool_call(session, payload, credential)
 

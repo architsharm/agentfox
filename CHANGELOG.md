@@ -50,6 +50,9 @@ the file it came from.
   resolving the finding removes it instead of leaving a duplicate attention item open.
 - `agents controls` and `agents list --stopped` exclude resumed agents while
   preserving quarantined and killed agents and their stop reasons.
+- The HTTP API reference and gateway guides now document the different refusal
+  contracts of `/v1/guard/tool_call` (HTTP 200 with a verdict) and `/v1/mcp/call`
+  (HTTP 403 as an MCP transport error).
 
 ## [0.5.4] - 2026-11-22
 
