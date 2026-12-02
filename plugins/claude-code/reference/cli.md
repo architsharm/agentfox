@@ -33,15 +33,16 @@ Everything else prints Rich tables — parse text, or prefer the HTTP API
 
 ## Shape
 
-`agentfox --help` shows thirteen verbs in six panels. Everything else is a subcommand.
+`agentfox --help` shows fifteen verbs in seven panels. Everything else is a subcommand.
 
 | Panel | Verbs |
 |---|---|
-| Start | `init`, `demo` |
-| See | `scan`, `agents` |
-| Watch | `serve`, `findings` |
-| Contain | `permit`, `declare`, `policy` |
-| Prove | `test`, `report` |
+| Start | `up`, `init`, `disconnect`, `demo` |
+| Discover | `scan`, `agents` |
+| Govern | `permit`, `declare`, `policy` |
+| Protect | `serve`, `findings` |
+| Test | `test` |
+| Prove | `report` |
 | Operate | `doctor`, `admin` |
 
 `scan`, `serve` and `report` run a default subcommand when the next word is not one of
@@ -60,6 +61,7 @@ configs). They are the same commands as `admin hooks run` and `serve mcp`.
 | Command | Effect | Exit / notes |
 |---|---|---|
 | `agentfox init [--path/-p .] [--env/-e development] [--demo]` | W, F | Idempotent. DB, the control catalog, and the shipped policy packs, each listed with its real mode (`tool-containment` enforces). `coding-agent` is bound only to agents named in this repo's `.claude/settings.json` or `.codex/hooks.json` hook commands, and skipped when there are none; `hooks install --write` adds its agent. Writes `agentfox.toml`, which settings read from the working directory. |
+| `agentfox disconnect PROJECT [--yes]` | W, **BLK**, NET | Account-only inverse of `init --key`: confirms, then calls `DELETE /api/projects/{project}`. Its agents leave Agents and the map, tool permissions are revoked and guardrails emptied; the output names the agents removed and any whose guardrails can be restored after reconnecting. |
 | `agentfox demo` | W, F, **BLK** | 13-step offline walkthrough. Promotes `baseline` to enforce for step 8, then restores its previous mode. Writes demo data, so use a scratch DB. |
 | `agentfox scan [PATH=.] [--json] [--limit/-n 15] [--fail] [--submit/--no-submit]` | R (static AST scan, never imports target code) | Same as `scan repo`. `--fail` → exit 1 if any model call is ungoverned. Use in CI. |
 | `agentfox scan --sessions [PATH=.] [--json] [--skip-sessions] [--submit/--no-submit]` | R (reads `~/.claude/projects/**/*.jsonl` unless `--skip-sessions`) | Repo scan + local AI-tool sessions + a live detector check. Always exit 0. Pass `--skip-sessions` unless the user asked for the session scan. |

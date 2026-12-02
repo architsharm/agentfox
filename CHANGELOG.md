@@ -15,6 +15,10 @@ the file it came from.
 - **A Kubernetes self-hosting guide** with plain manifests for the gateway and
   dashboard, their Secrets and Services, readiness probes, optional test Postgres and
   OPA, connecting a repository, and database-upgrade steps.
+- **`agentfox disconnect <project>`** disconnects an account-connected project from
+  the command line. After confirmation (or `--yes`), it calls the same
+  `DELETE /api/projects/{project}` route as the dashboard and prints the agents removed
+  plus the agents whose emptied guardrails can be restored after reconnecting.
 
 ### Changed
 - **AgentFox Cloud and the docs moved to agentfox.tech.** Every link the CLI, README and
