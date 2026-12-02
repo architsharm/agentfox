@@ -15,16 +15,31 @@ the file it came from.
 - **AgentFox Cloud and the docs moved to agentfox.tech.** Every link the CLI, README and
   packages print now points there. useagentfox.com is still recognised as Cloud, so a
   project set up against the old address keeps working.
-
-## [0.5.4] - 2026-11-19
-
-### Added
-- **The MCP server can be published to the official MCP Registry.** `server.json` names it
-  `io.github.architsharm/agentfox`, and the README carries an `mcp-name` marker as an HTML
-  comment. The registry proves PyPI ownership by reading that marker out of the README of the
-  *published* release, so it only counts once a version ships with it.
+- **The dashboard's dev-login variables moved to the `AGENTFOX_` prefix, with no
+  fallback.** `dashboard/middleware.ts` now reads `AGENTFOX_DEV_SESSION_TOKEN` and
+  `AGENTFOX_DEV_FRESH_TOKEN` (was `NOMETRIA_DEV_SESSION_TOKEN` /
+  `NOMETRIA_DEV_FRESH_TOKEN`), so a `dashboard/.env.local` still using the old names
+  silently stops auto-login and the `/dev/as/*` account switch during `next dev`.
 
 ### Fixed
+- `agents controls` and `agents list --stopped` exclude resumed agents while
+  preserving quarantined and killed agents and their stop reasons.
+
+## [0.5.4] - 2026-11-22
+
+### Added
+- **The MCP server is published to the official MCP Registry on every release.** `server.json`
+  names it `io.github.architsharm/agentfox` and says how a client starts it (`uvx agentfox serve
+  mcp`); the README carries an `mcp-name` marker as an HTML comment. The registry proves PyPI
+  ownership by reading that marker out of the README of the *published* release, so the
+  release workflow publishes to the registry only after the PyPI upload, authenticated with
+  the workflow's own OIDC identity rather than a stored token.
+
+### Fixed
+- **Approvals work when a tool hook and the model proxy both check a call.** A held call that
+  a person approved was still refused when the same call had been checked twice on the way in,
+  once by the coding-agent tool hook and once by the model proxy, because the approval was
+  matched to one check and not the other.
 - **A model's own timeout no longer overrides a longer configured one.** A detector that
   declares `timeout_ms` (the injection classifier's is 250 ms) had that value *replace*
   the pipeline's `detector_timeout_ms` instead of raising it. So
