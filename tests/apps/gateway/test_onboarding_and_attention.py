@@ -60,16 +60,46 @@ def test_a_scan_proposed_draft_is_not_an_unregistered_agent(client):
     assert not [i for i in body["items"] if i["subject"] == "scan-found-bot"]
 
 
-def test_an_agent_seen_in_traffic_without_registration_still_is(client):
+def test_an_agent_seen_in_traffic_without_registration_is_reported_once(client):
     from agentfox.core.db import session_scope
-    from agentfox.core.models import Agent
+    from agentfox.platform.registry.service import observe_agent
 
     with session_scope() as session:
-        session.add(Agent(slug="ghost-bot", registered=False, status="active"))
+        observe_agent(session, "ghost-bot")
 
     body = client.get("/api/attention", headers=ADMIN).json()
     shadow = [i for i in body["items"] if i["subject"] == "ghost-bot"]
-    assert shadow and shadow[0]["kind"] == "shadow_agent"
+    assert len(shadow) == 1
+    assert shadow[0]["kind"] == "shadow_agent"
+    assert shadow[0]["href"].startswith("/app/findings/")
+
+
+def test_a_shadow_agent_leaves_attention_when_its_finding_closes(client):
+    from agentfox.core.db import session_scope
+    from agentfox.platform.ledger.findings import auto_resolve
+    from agentfox.platform.registry.service import observe_agent
+
+    with session_scope() as session:
+        agent, _ = observe_agent(session, "ghost-bot")
+        agent_id = agent.id
+
+    assert [
+        i
+        for i in client.get("/api/attention", headers=ADMIN).json()["items"]
+        if i["subject"] == "ghost-bot"
+    ]
+
+    with session_scope() as session:
+        auto_resolve(
+            session,
+            type="shadow_agent",
+            subject_type="agent",
+            subject_id=agent_id,
+            note="registered during test",
+        )
+
+    body = client.get("/api/attention", headers=ADMIN).json()
+    assert not [i for i in body["items"] if i["subject"] == "ghost-bot"]
 
 
 # ---------------------------------------------------------------------------

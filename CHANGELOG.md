@@ -42,6 +42,8 @@ the file it came from.
 - **New agents registered without an environment inherit the gateway's configured
   environment** (`Settings.environment`, itself `development` by default) rather than
   being labelled `production`; an explicit or already-registered environment is unchanged.
+- `/api/attention` reports a shadow agent from its open registry finding only, so
+  resolving the finding removes it instead of leaving a duplicate attention item open.
 - `agents controls` and `agents list --stopped` exclude resumed agents while
   preserving quarantined and killed agents and their stop reasons.
 
