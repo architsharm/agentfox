@@ -54,7 +54,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first. It has the domain model, a tool c
 through the code, a map of every package, the invariants you must not break, and where to
 start for the common changes (a detector, a policy condition, a CLI command, an HTTP route, a
 docs page, a benchmark). [docs/README.md](docs/README.md) indexes the deeper design material.
-User-facing documentation is the website, [useagentfox.com/docs](https://useagentfox.com/docs),
+User-facing documentation is the website, [agentfox.tech/docs](https://agentfox.tech/docs),
 and its source is `dashboard/app/docs/`.
 
 ## Where code goes

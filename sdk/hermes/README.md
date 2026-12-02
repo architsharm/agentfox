@@ -1,7 +1,7 @@
 # AgentFox for Hermes Agent
 
 A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that checks every
-tool call Hermes makes against [AgentFox](https://useagentfox.com) before it runs. Terminal
+tool call Hermes makes against [AgentFox](https://agentfox.tech) before it runs. Terminal
 commands, code execution, browser and desktop control, file writes and the messages it
 sends are allowed, blocked with a reason, or held for an approver.
 
