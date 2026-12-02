@@ -320,10 +320,10 @@ def test_a_key_for_a_server_of_your_own_is_not_sent_to_clouds_pages(monkeypatch,
     )
     assert result.exit_code == 2
     flat = " ".join(result.output.split())
-    assert "useagentfox.com" not in flat
+    assert "agentfox.tech" not in flat
     assert "dashboard for http://127.0.0.1:8412 (its address is not set here" in flat
 
-    assert "useagentfox.com" not in keys_page("http://localhost:8080")
+    assert "agentfox.tech" not in keys_page("http://localhost:8080")
     assert keys_page(CLOUD_API_URL).endswith(f"({CLOUD_APP_URL}/app/start)")
     monkeypatch.setenv("AGENTFOX_DASHBOARD_URL", "https://agentfox.acme.test")
     assert "(https://agentfox.acme.test/app/start)" in keys_page("https://gw.acme.test")

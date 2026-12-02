@@ -158,7 +158,7 @@ def summary(result: dict[str, Any], failed: list[str]) -> str:
     out += [
         "",
         "Static scan: nothing was imported, run or sent anywhere. "
-        "[What each finding means](https://useagentfox.com/docs/guides/scan-a-repo).",
+        "[What each finding means](https://agentfox.tech/docs/guides/scan-a-repo).",
     ]
     return "\n".join(out) + "\n"
 

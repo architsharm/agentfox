@@ -2,7 +2,7 @@
 
 The reference view of the product on one page: each place the policy binds and what it
 governs there, the commands grouped by task, what the demo prints, and how to self-host. The
-website docs ([useagentfox.com/docs](https://useagentfox.com/docs)) split the same material into
+website docs ([agentfox.tech/docs](https://agentfox.tech/docs)) split the same material into
 separate guides. To learn the product step by step, with what each step proves, read
 [Getting started](getting-started.md) instead; this page does not repeat its explanations. For
 how the code is put together, read [ARCHITECTURE.md](../ARCHITECTURE.md).

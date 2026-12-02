@@ -12,16 +12,16 @@ Open source. Attack-test your own agent in about three minutes, then watch the s
 get stopped. Works with the OpenAI Agents SDK, LangGraph, LangChain, CrewAI, AutoGen,
 OpenAI, Anthropic, LiteLLM, MCP servers, Claude Code and Codex.
 
-[![CI](https://github.com/architsharm/agentfox/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/architsharm/agentfox/actions/workflows/ci.yml) [![Licence](https://img.shields.io/badge/licence-Apache--2.0-2f6feb.svg)](https://github.com/architsharm/agentfox/blob/main/LICENSE) [![Python](https://img.shields.io/badge/python-3.11%2B-2f6feb.svg)](https://github.com/architsharm/agentfox/blob/main/pyproject.toml) [![PyPI](https://img.shields.io/pypi/v/agentfox.svg?color=2f6feb)](https://pypi.org/project/agentfox/) [![Playground](https://img.shields.io/badge/playground-no%20account-c23600.svg)](https://useagentfox.com/playground)
+[![CI](https://github.com/architsharm/agentfox/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/architsharm/agentfox/actions/workflows/ci.yml) [![Licence](https://img.shields.io/badge/licence-Apache--2.0-2f6feb.svg)](https://github.com/architsharm/agentfox/blob/main/LICENSE) [![Python](https://img.shields.io/badge/python-3.11%2B-2f6feb.svg)](https://github.com/architsharm/agentfox/blob/main/pyproject.toml) [![PyPI](https://img.shields.io/pypi/v/agentfox.svg?color=2f6feb)](https://pypi.org/project/agentfox/) [![Playground](https://img.shields.io/badge/playground-no%20account-c23600.svg)](https://agentfox.tech/playground)
 
-**[▶ Try it in the browser, no account](https://useagentfox.com/playground)** &nbsp;·&nbsp; [Docs](https://useagentfox.com/docs) &nbsp;·&nbsp; [Benchmarks](https://useagentfox.com/benchmark) &nbsp;·&nbsp; [Discussions](https://github.com/architsharm/agentfox/discussions)
+**[▶ Try it in the browser, no account](https://agentfox.tech/playground)** &nbsp;·&nbsp; [Docs](https://agentfox.tech/docs) &nbsp;·&nbsp; [Benchmarks](https://agentfox.tech/benchmark) &nbsp;·&nbsp; [Discussions](https://github.com/architsharm/agentfox/discussions)
 
 ```bash
 pip install agentfox && agentfox scan     # reads your repo, never runs it
 ```
 
 On AgentDojo, **0 of 588** injection attacks got through with every detector switched off.
-The cost is on the same [benchmark page](https://useagentfox.com/benchmark): 24 of 97 benign tasks
+The cost is on the same [benchmark page](https://agentfox.tech/benchmark): 24 of 97 benign tasks
 finished without asking a person.
 
 If AgentFox is useful to you, a ⭐ helps other people find it.
@@ -103,7 +103,7 @@ weights.
 
 This one needs a workspace, which signing in creates.
 
-1. [Sign in](https://useagentfox.com/login); signing in creates your workspace. Press
+1. [Sign in](https://agentfox.tech/login); signing in creates your workspace. Press
    **Create a key**.
 2. In your agent's repository, with its dependencies installed, run the command the page shows:
 
@@ -175,7 +175,7 @@ connected to an account.
   does this by default. The hooks call AgentFox by absolute path, so they work from a
   virtualenv install too.
 - **Behind a LiteLLM proxy:** one block in the proxy's `config.yaml` checks every agent
-  behind it ([guide](https://useagentfox.com/docs/connect/litellm)).
+  behind it ([guide](https://agentfox.tech/docs/connect/litellm)).
 - **Look around first:** `agentfox init && agentfox demo`. `init` creates a SQLite database
   and loads 44 controls and the policy packs in about a second; `demo` runs a thirteen-step
   walkthrough in about five, in a database of its own (`~/.agentfox/demo.db`), so your
@@ -229,7 +229,7 @@ have done. Once a person approves it
 Pointed at `/v1` as an OpenAI or Anthropic base URL, the gateway proxies model calls too, and a held
 one returns HTTP 428 with its `approval_id`.
 LangGraph, MCP, Claude Code hooks, the SDK and the
-full command set are in the [website guides](https://useagentfox.com/docs) and the
+full command set are in the [website guides](https://agentfox.tech/docs) and the
 [product tour](https://github.com/architsharm/agentfox/blob/main/docs/product-tour.md).
 
 ## Tracking without anyone running a command
@@ -238,7 +238,7 @@ A scan is a snapshot. With AgentFox Enterprise (Cloud or self-hosted), connect a
 once and AgentFox keeps re-checking it: every few hours, and on every push once the GitHub webhook
 is registered. What changed since the last run becomes a finding, and the finding closes itself
 when the condition clears. Setup and every finding type:
-[Keep re-checking connected sources](https://useagentfox.com/docs/discover#monitoring).
+[Keep re-checking connected sources](https://agentfox.tech/docs/discover#monitoring).
 
 ## What we measured
 
@@ -308,7 +308,7 @@ Live per-capability status, computed by probe: [docs/status.md](https://github.c
 
 | | |
 |---|---|
-| [Website docs](https://useagentfox.com/docs) | Install, guides for every integration, and the CLI, API and config reference |
+| [Website docs](https://agentfox.tech/docs) | Install, guides for every integration, and the CLI, API and config reference |
 | [Getting started](https://github.com/architsharm/agentfox/blob/main/docs/getting-started.md) | The short path, then a linear first hour ending with your own agent governed |
 | [Product tour](https://github.com/architsharm/agentfox/blob/main/docs/product-tour.md) | The reference view: every integration surface, commands by task, the demo output, self-hosting |
 | [ARCHITECTURE.md](https://github.com/architsharm/agentfox/blob/main/ARCHITECTURE.md) | The domain model, a tool call traced through the code, and the code map |

@@ -206,8 +206,8 @@ describe("sameOriginPath", () => {
   ])("refuses %j and falls back", (value) => {
     expect(sameOriginPath(value as string | null, "/fallback")).toBe("/fallback");
     // Whatever it returns must resolve to this origin.
-    expect(new URL(sameOriginPath(value as string | null, "/fallback"), "https://useagentfox.com").origin).toBe(
-      "https://useagentfox.com",
+    expect(new URL(sameOriginPath(value as string | null, "/fallback"), "https://agentfox.tech").origin).toBe(
+      "https://agentfox.tech",
     );
   });
 });

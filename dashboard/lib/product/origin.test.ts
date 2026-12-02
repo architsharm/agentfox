@@ -9,9 +9,9 @@ describe("requestOrigin", () => {
   });
   it("uses the public host behind a proxy", () => {
     const req = new NextRequest("http://internal:3000/x", {
-      headers: { host: "internal:3000", "x-forwarded-host": "useagentfox.com", "x-forwarded-proto": "https" },
+      headers: { host: "internal:3000", "x-forwarded-host": "agentfox.tech", "x-forwarded-proto": "https" },
     });
-    expect(requestOrigin(req)).toBe("https://useagentfox.com");
+    expect(requestOrigin(req)).toBe("https://agentfox.tech");
   });
 
   describe("with AGENTFOX_ALLOWED_ORIGINS", () => {
@@ -19,18 +19,18 @@ describe("requestOrigin", () => {
       delete process.env.AGENTFOX_ALLOWED_ORIGINS;
     });
     it("keeps a listed origin", () => {
-      process.env.AGENTFOX_ALLOWED_ORIGINS = "https://useagentfox.com, https://www.useagentfox.com/";
+      process.env.AGENTFOX_ALLOWED_ORIGINS = "https://agentfox.tech, https://www.agentfox.tech/";
       const req = new NextRequest("http://internal:3000/x", {
-        headers: { host: "internal:3000", "x-forwarded-host": "www.useagentfox.com", "x-forwarded-proto": "https" },
+        headers: { host: "internal:3000", "x-forwarded-host": "www.agentfox.tech", "x-forwarded-proto": "https" },
       });
-      expect(requestOrigin(req)).toBe("https://www.useagentfox.com");
+      expect(requestOrigin(req)).toBe("https://www.agentfox.tech");
     });
     it("never builds a redirect from a host the client made up", () => {
-      process.env.AGENTFOX_ALLOWED_ORIGINS = "https://useagentfox.com";
+      process.env.AGENTFOX_ALLOWED_ORIGINS = "https://agentfox.tech";
       const req = new NextRequest("http://internal:3000/x", {
         headers: { host: "internal:3000", "x-forwarded-host": "evil.example", "x-forwarded-proto": "https" },
       });
-      expect(requestOrigin(req)).toBe("https://useagentfox.com");
+      expect(requestOrigin(req)).toBe("https://agentfox.tech");
     });
   });
 });

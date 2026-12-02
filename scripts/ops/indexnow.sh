@@ -4,12 +4,12 @@
 #
 #   scripts/ops/indexnow.sh                 # after a deploy that adds or changes pages
 #
-# The key must be served at https://useagentfox.com/<key>.txt, which
+# The key must be served at https://agentfox.tech/<key>.txt, which
 # dashboard/public/<key>.txt does once deployed. Rotating it means renaming that file
 # and changing KEY here.
 set -euo pipefail
 
-HOST="${SITE_HOST:-useagentfox.com}"
+HOST="${SITE_HOST:-agentfox.tech}"
 KEY="d575528c9753148dc8dec098f612b55c"
 
 curl -fsS "https://$HOST/$KEY.txt" | grep -qx "$KEY" || { echo "key file not live at https://$HOST/$KEY.txt" >&2; exit 1; }

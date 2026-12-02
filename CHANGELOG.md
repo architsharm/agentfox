@@ -12,6 +12,9 @@ the file it came from.
 ## [Unreleased]
 
 ### Changed
+- **AgentFox Cloud and the docs moved to agentfox.tech.** Every link the CLI, README and
+  packages print now points there. useagentfox.com is still recognised as Cloud, so a
+  project set up against the old address keeps working.
 - **The dashboard's dev-login variables moved to the `AGENTFOX_` prefix, with no
   fallback.** `dashboard/middleware.ts` now reads `AGENTFOX_DEV_SESSION_TOKEN` and
   `AGENTFOX_DEV_FRESH_TOKEN` (was `NOMETRIA_DEV_SESSION_TOKEN` /

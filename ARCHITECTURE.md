@@ -477,7 +477,7 @@ registry, and `lint-imports` fails otherwise.
 ## Known rough edges
 
 Honest and short; the full, generated picture is [docs/status.md](docs/status.md), and the
-user-facing version is the website's [limits page](https://useagentfox.com/docs/limits).
+user-facing version is the website's [limits page](https://agentfox.tech/docs/limits).
 
 - Containment is only as good as the declarations: a destructive tool declared `read` is
   treated as `read` by everything downstream.
