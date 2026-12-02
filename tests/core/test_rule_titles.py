@@ -12,7 +12,7 @@ VOCAB = Path(__file__).resolve().parents[2] / "dashboard" / "lib" / "product" / 
 
 
 def test_the_titles_match_the_dashboards():
-    body = VOCAB.read_text().split("const RULE_TITLES", 1)[1].split("\n};", 1)[0]
+    body = VOCAB.read_text(encoding="utf-8").split("const RULE_TITLES", 1)[1].split("\n};", 1)[0]
     dashboard = dict(re.findall(r'^\s+"([^"]+)": "((?:[^"\\]|\\.)*)",', body, re.M))
     assert dashboard == RULE_TITLES
 

@@ -319,7 +319,7 @@ def test_policy_effective_defaults_to_the_gateways_environment(monkeypatch):
 
 
 def test_console_script_points_at_main():
-    project = tomllib.loads((REPO / "pyproject.toml").read_text())
+    project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
     assert project["project"]["scripts"]["agentfox"] == "agentfox.apps.cli.main:main"
 
 

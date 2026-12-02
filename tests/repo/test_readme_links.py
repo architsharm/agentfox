@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-README = (REPO_ROOT / "README.md").read_text()
+README = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
 
 BLOB = "https://github.com/architsharm/agentfox/blob/main/"
 TREE = "https://github.com/architsharm/agentfox/tree/main/"

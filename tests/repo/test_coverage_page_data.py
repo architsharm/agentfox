@@ -31,7 +31,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 @pytest.fixture(scope="module")
 def published() -> dict:
-    return json.loads(COVERAGE_JSON.read_text())
+    return json.loads(COVERAGE_JSON.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")

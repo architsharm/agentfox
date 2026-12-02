@@ -67,8 +67,8 @@ def _ids(case: tuple[HarnessAdapter, str]) -> str:
 
 def _load(adapter: HarnessAdapter, kind: str) -> tuple[dict[str, Any], dict[str, Any]]:
     folder = _fixtures_dir(adapter)
-    raw = json.loads((folder / f"{kind}.json").read_text())
-    expected = json.loads((folder / f"{kind}.expected.json").read_text())
+    raw = json.loads((folder / f"{kind}.json").read_text(encoding="utf-8"))
+    expected = json.loads((folder / f"{kind}.expected.json").read_text(encoding="utf-8"))
     return raw, expected
 
 
@@ -95,7 +95,7 @@ def test_the_adapter_implements_the_protocol(adapter):
 def test_every_builtin_is_registered_through_the_entry_point_group():
     """The built-ins use the mechanism an external package would: the fallback table
     and the declared entry points must agree."""
-    project = tomllib.loads((REPO / "pyproject.toml").read_text())
+    project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
     declared = project["project"]["entry-points"][harnesses.ENTRY_POINT_GROUP]
     assert declared == harnesses.BUILTIN
 
@@ -234,7 +234,7 @@ def _existing(adapter: HarnessAdapter) -> dict[str, str]:
     """Optional ``fixtures/install.existing.json``: {relative path: file content} to
     pre-seed before installing, as a user's own settings would be."""
     path = _fixtures_dir(adapter) / "install.existing.json"
-    return json.loads(path.read_text()) if path.is_file() else {}
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
 def _contains(whole: Any, part: Any) -> bool:

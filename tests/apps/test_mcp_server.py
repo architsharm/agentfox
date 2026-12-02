@@ -196,7 +196,7 @@ def test_findings_returns_a_list():
 
 
 def test_policy_validate_inline_yaml_valid_and_invalid():
-    valid = _call("agentfox_policy_validate", {"yaml": BASELINE.read_text()})
+    valid = _call("agentfox_policy_validate", {"yaml": BASELINE.read_text(encoding="utf-8")})
     assert valid["isError"] is False
     assert "valid — baseline" in _text(valid) and "exit_code: 0" in _text(valid)
 

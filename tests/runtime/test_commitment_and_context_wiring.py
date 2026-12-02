@@ -257,7 +257,7 @@ def test_fairness_probe_is_deliberately_not_on_the_per_request_path(enforcer, ag
     modules = [*package.glob("*.py")]
     modules += [pathlib.Path(importlib.import_module(m).__file__) for m in BUILTIN_CHECK_MODULES]
     for module in modules:
-        assert "fairness_probe(" not in module.read_text(), module.name
+        assert "fairness_probe(" not in module.read_text(encoding="utf-8"), module.name
 
 
 # --- F8 context integrity: retrieved / tool_result ------------------------

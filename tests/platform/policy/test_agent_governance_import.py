@@ -404,7 +404,7 @@ UNTRANSLATABLE = [
 
 @functools.cache
 def _translate(path: Path):
-    return translate(path.read_text(), bundle_files(path))
+    return translate(path.read_text(encoding="utf-8"), bundle_files(path))
 
 
 def test_corpus_is_present():
@@ -437,7 +437,7 @@ def test_no_deny_comes_out_weaker(path):
 
 def test_untranslatable_rules_are_exactly_these():
     found = sorted(
-        (str(path.relative_to(CORPUS)), item.source[:70])
+        (path.relative_to(CORPUS).as_posix(), item.source[:70])
         for path in FILES
         for item in _translate(path).untranslatable()
     )
@@ -462,7 +462,7 @@ def test_every_manifest_in_the_corpus_matches_the_schema():
     import yaml
 
     for path in FILES:
-        data = yaml.safe_load(path.read_text())
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
         if "agent_control_specification_version" in data:
             assert validate(data) == [], path
 
