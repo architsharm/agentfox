@@ -150,6 +150,29 @@ def test_a_run_directory_we_did_not_create_is_refused(tmp_path):
         ensure_run_dir(directory / "d.sock")
 
 
+def test_a_run_directory_made_by_demo_or_serve_is_accepted(tmp_path, monkeypatch):
+    """`agentfox demo` and `agentfox serve` write to run/ before the daemon starts;
+    v0.5.4 made it 0755 and the daemon then refused it, so no hook was checked."""
+    from agentfox.capabilities.detection.base import _already_warned
+    from agentfox.core.config import ensure_run_dir as ensure_shared_run_dir
+
+    run = tmp_path / "run"
+    monkeypatch.setenv("AGENTFOX_RUN_DIR", str(run))
+    _already_warned("injection.classifier", "model missing")  # demo's write
+    assert run.stat().st_mode & 0o777 == 0o700
+    assert ensure_run_dir(run / "agentfoxd.sock") == run
+
+    # A run/ an older version left at 0755 is tightened by the next writer...
+    run.chmod(0o755)
+    ensure_shared_run_dir()
+    assert ensure_run_dir(run / "agentfoxd.sock") == run
+    # ...but one others could write to is left for the daemon to refuse.
+    run.chmod(0o775)
+    ensure_shared_run_dir()
+    with pytest.raises(PermissionError, match="0700"):
+        ensure_run_dir(run / "agentfoxd.sock")
+
+
 def test_a_stale_socket_file_is_replaced(short_dir):
     """Left by a process that died. Connecting is the only way to tell that
     from one that is alive."""

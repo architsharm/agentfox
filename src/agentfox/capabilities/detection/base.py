@@ -315,7 +315,7 @@ def _already_warned(key: str, reason: str) -> bool:
     a changed reason (a different missing package) is said again."""
     import json
 
-    from agentfox.core.config import run_dir
+    from agentfox.core.config import ensure_run_dir, run_dir
 
     path = run_dir() / "unrunnable-detectors.json"
     try:
@@ -328,7 +328,7 @@ def _already_warned(key: str, reason: str) -> bool:
         return True
     said[key] = reason
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        ensure_run_dir()
         path.write_text(json.dumps(said, sort_keys=True))
     except OSError:
         pass  # unwritable state: warn every time rather than never

@@ -891,6 +891,21 @@ def run_dir() -> Path:
     return Path(override).expanduser() if override else STATE_ROOT / "run"
 
 
+def ensure_run_dir() -> Path:
+    """`run_dir`, created 0700. The hook daemon's socket lives there by default and
+    `hooks.daemon.ensure_run_dir` refuses any other mode, so every writer creates it
+    this way. A 0755 one left by an older version is tightened when it is ours and
+    nobody else could have written to it; anything else is left for the daemon to refuse."""
+    path = run_dir()
+    path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    info = path.stat()
+    mode = info.st_mode & 0o777
+    ours = not hasattr(os, "getuid") or info.st_uid == os.getuid()
+    if mode != 0o700 and ours and not mode & 0o022:
+        path.chmod(0o700)
+    return path
+
+
 #: The account's gateway address and API key, as everything outside the gateway reads
 #: them: `agentfox.auto()`, the SDK, the LiteLLM guardrail and the CLI. The first name
 #: is the one to set (the README's); the second is the older CLI name, still accepted.
