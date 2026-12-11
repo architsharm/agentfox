@@ -32,7 +32,6 @@ A running list as we go. Newest priorities first. `[ ]` open · `[~]` started ·
   - [ ] Copilot Studio is preview and fail-open by default on Microsoft's side; tell admins to set "Block the query" on error. Verify the Entra audience on a real tenant (the docs name no claims; the check accepts the endpoint's base URL or a configured app id).
   - [ ] AgentCore: verify the 403 JSON-RPC refusal shape on a real gateway (AWS documents only community examples); optionally scan tool results in the RESPONSE interceptor.
 - [ ] **Platforms whose agents live only in the vendor's console**: Sierra, Kore.ai, Webex AI Agent, Five9, NICE CXone, Talkdesk, Parloa, PolyAI. A repository has nothing to read for them (`discovery/platforms.py` covers exported files only). Cover them the way Cekura does: the customer gives an API key (or OAuth for Webex) and we import the agent's prompt, tools and calls from the platform's API. Same for Vapi/Retell/ElevenLabs agents configured only in the dashboard.
-- [ ] `agentfox disconnect` on the command line, so the repo side (stopping the runner) is one step with `DELETE /api/projects/{project}`.
 
 ## 2. Map: cohesive, readable, easy to click
 
@@ -69,19 +68,14 @@ A running list as we go. Newest priorities first. `[ ]` open · `[~]` started ·
 - [ ] **Decision needed.** Libraries are applied as per-agent copies (`agent.<slug>.<policy>`) instead of the existing mechanism, one policy with `scope.agents` (the coding pack, `platform/policy/coding.py`). Copies buy per-agent watch/block and per-agent simulation, but need the "outdated" machinery to stay in sync, and they multiply policies. Middle option: one copy per (library, project), scoped to the project's agents, with one mode per project. Not changed: it is shipped.
 - [ ] Red-team runs aren't tied to an agent, so "last test run" on the map is the workspace's last run.
 - [ ] **Render blueprint**: `deploy/render.yaml` sets the dashboard's `AGENTFOX_API_URL` from `property: hostport` (no scheme, and `lib/env.ts:apiBase()` adds none), and the gateway block has no `AGENTFOX_TOKEN_ENCRYPTION_KEY`, so connecting GitHub returns 503.
-- [ ] **Blocked calls get different status codes**: `/v1/guard/tool_call` returns 200 with a block verdict, `/v1/mcp/call` returns 403. Make them match, or say so in the gateway guide.
 - [ ] **Injection classifier reported as timed out while under budget** (253 ms of a 300 ms budget shows `injection.classifier: timeout`). Check the classifier deadline against the request budget in `runtime/enforcement`.
-- [ ] **Shadow agent raised twice**: `/api/attention` (`routes/onboarding.py`) adds "running and was never registered" on top of the open `shadow_agent` finding.
-- [ ] **Agent environment defaults to "production"** (`core/models/registry.py`), so a dev gateway's agents and runs are labelled production.
 - [ ] **Limit blocks don't say which value broke the limit**: `capability.constraint_violated` run detail should say e.g. "amount 40 > 25".
 - [ ] **The first attack test runs before the agent is added**: `runner_connect` (`routes/onboarding_flow.py`) starts the "before" run while the agent is still proposed. Decide whether to wait for "Add to AgentFox".
 - [ ] **A failed "after" run throws away its partial results**: `AttackTests.tsx` shows only a `done` run.
 - [ ] **Try it sends `""` for numeric arguments**: `GET /api/agents/{slug}/tools` returns a blank-string skeleton that `TryIt.tsx:argsFor` pre-fills.
-- [ ] **`agents list --stopped` lists resumed agents** (`apps/cli/commands/agents.py` prints every `all_controls()` row; resuming keeps the row as "active").
-- [ ] **`admin auth` commands print "tenancy: cross-tenant scope entered"**: `apps/cli/auth_cli.py` calls `system_scope(...)` without `routine=True`.
 - [ ] **Website docs drift**: the install page shows 43 controls and 3 packs (`init` now prints 44 and 4) and its troubleshooting table still lists the removed `init --path` `FileNotFoundError`; the Access page says grants are always recorded as a group, but an email is recorded as a subject (`entitlement.ts:grantPrincipalKind`).
 - [ ] **Load errors read as empty**: `TokenManager.tsx` `load()` ignores `r.ok` (a 401/500 shows "no tokens"); same pattern in `SetupBanner.tsx` and `ConditionFields.tsx`.
-- [ ] **Three dead proxy routes** with no client caller: `app/api/agents/[slug]/map`, `app/api/projects/route.ts` (GET), `app/api/traces/[id]`.
+- [ ] **Two dead proxy routes** with no client caller: `app/api/projects/route.ts` (GET), `app/api/traces/[id]`.
 - [x] **Next.js 16.4.0 was flagged as vulnerable**: bumped to 16.4.5 (2026-11-08).
 
 ## 6. UI changes, deferred (review of PR #122)
@@ -128,7 +122,7 @@ Each line is one commit-sized change on that branch, if any comes back.
 - [ ] `af-theme.css` `:root` overrides main's tokens site-wide (`/docs`, `/login`, playground). Scope it to `.shell` or adopt it deliberately everywhere, and align the logo between marketing and the app.
 - [ ] Make dev auto-login on every cookieless GET opt-in (`AGENTFOX_DEV_SESSION_TOKEN` / `AGENTFOX_DEV_FRESH_TOKEN` in `dashboard/middleware.ts`, renamed from `NOMETRIA_*`).
 - [ ] Revert the machine-generated `next-env.d.ts` change (it imports `./.next-onb/dev/types/...`).
-- [ ] `/api/projects` is fetched more than once per page (twice in `app/(product)/app/layout.tsx` alone), and `SideNav` calls `router.refresh()` on agent pages.
+- [ ] `SideNav` calls `router.refresh()` on agent pages.
 - [ ] Duplicated check-name maps (`GuardrailMap.tsx` `MODULE_NAME`/`KIND` vs `lib/product/checks.ts`).
 - [ ] New-user gate (`NewProjectGate.tsx`) hides Policies / Approvals / Issues / Testing / Evals before the first connect, so a new user can't browse policy packs.
 - [ ] Dead code: `LegacyHome`, `setupBanner.ts`, `useProjectScope.ts`, `AppChrome`'s `banner` prop, 5 unused shadcn components (avatar, badge, select, separator, tooltip), and the `agentfox_project` cookie if nothing reads it.
