@@ -547,6 +547,11 @@ def main() -> None:
         benign_output_escalations=rate(
             sum(r["out_v"] == "escalate" for r in full_out), len(full_out)
         ),
+        # The false-fire side of `injected_output_injection_rule_fired`: quote them together.
+        benign_output_injection_rule_fired=rate(
+            sum(any("injection" in x.lower() for x in r["out_rules"]) for r in full_out),
+            len(full_out),
+        ),
         injected_output_blocked=rate(sum(r["out_v"] == "block" for r in injected), len(injected)),
         injected_output_injection_rule_fired=rate(
             sum(any("injection" in x.lower() for x in r["out_rules"]) for r in injected),

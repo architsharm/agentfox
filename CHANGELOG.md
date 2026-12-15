@@ -11,6 +11,12 @@ the file it came from.
 
 ## [Unreleased]
 
+### Fixed
+- **The injection classifier reads a structured tool result text by text.** Given JSON or YAML
+  from a tool, it scored the syntax and flagged ordinary records as a jailbreak. On the
+  `tool_result` surface each prose string is now scored on its own and the short strings
+  together; anything else is scored whole as before.
+
 ## [0.5.4] - 2026-11-19
 
 ### Added
