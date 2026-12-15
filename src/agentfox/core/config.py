@@ -287,6 +287,14 @@ class Settings(BaseSettings):
     # Classifier scores kept per model, by a hash of the text (system prompts, tool
     # descriptions and retrieved chunks repeat). 0 turns the cache off.
     classifier_cache_size: int = 4096
+    # The most padded text one classifier forward pass may hold: texts in the pass
+    # times the longest one, in characters. A pass cannot be stopped once started, so
+    # this bounds how long a short check can wait behind someone else's long one
+    # (PIGuard on one CPU thread: one full 256-token window, about 1,250 characters,
+    # takes about 77 ms; a 4,000-character input in one pass took 258 ms). Long input
+    # is scored a window per pass, in turn with other requests, and dropped between
+    # passes once its caller stops waiting. A single text always fits. 0: no cap.
+    classifier_max_pass_chars: int = 1500
 
     # --- Enforcement (Pillar 3) -----------------------------------------
     # Hard budget for the whole pre-flight pipeline, and per detector.
