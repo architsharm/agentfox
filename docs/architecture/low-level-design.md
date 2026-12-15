@@ -337,8 +337,8 @@ GitHub sign-in retires all but the newest `MAX_LOGIN_SESSIONS` (5) login tokens.
 ## 11. CLI command tree — `src/agentfox/apps/cli/`
 
 `main.py` registers every command; `layout.py:apply_layout` re-registers them under the
-fourteen visible verbs, in seven panels (Start, Discover, Govern, Protect, Test, Prove,
-Operate). Nothing else is reachable at the top level except `demo` (hidden) and two
+fifteen visible verbs, in seven panels (Start, Discover, Govern, Protect, Test, Prove,
+Operate). Nothing else is reachable at the top level except hidden `login` and two
 hidden protocol endpoints that installed configs call, `hooks run` and `mcp serve`. Every
 subcommand, checked against the live CLI, is in
 [plugins/shared/reference/cli.md](../../plugins/shared/reference/cli.md).
@@ -346,8 +346,9 @@ subcommand, checked against the live CLI, is in
 `agentfox serve` runs `uvicorn` on `agentfox.apps.gateway.app:app`, the same app object
 `api/index.py` re-exports. `agentfox init` without `--key` sets up a local database; with
 `--key` it maps the repository, reports it to the account and stays connected to run the attack
-test (`capabilities/onboarding/client.py`). `agentfox up` is the guided setup
-(`apps/cli/wizard/`), its answers in `.agentfox/up.json` and credentials in
+test (`capabilities/onboarding/client.py`). `agentfox disconnect` is its account-side
+inverse, calling `DELETE /api/projects/{project}` after confirmation. `agentfox up` is
+the guided setup (`apps/cli/wizard/`), its answers in `.agentfox/up.json` and credentials in
 `.agentfox/agentfox.env`.
 
 ---

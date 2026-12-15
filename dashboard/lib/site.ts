@@ -16,7 +16,7 @@
 import { env } from "@/lib/env";
 
 /** Production host. The custom domain, replacing guardrails-agentfox.vercel.app. */
-const FALLBACK_SITE_URL = "https://useagentfox.com";
+const FALLBACK_SITE_URL = "https://agentfox.tech";
 
 /** No trailing slash, so `new URL(path, SITE_URL)` and template literals agree. */
 export const SITE_URL = (env("SITE_URL") || FALLBACK_SITE_URL).replace(/\/+$/, "");
@@ -48,6 +48,15 @@ export const SITE_DESCRIPTION =
  * root, which is the Apache License 2.0.
  */
 export const REPO_URL = "https://github.com/architsharm/agentfox";
+
+/** One-click OpenClaw kit on Render. The button reads render.yaml at a branch root, so it
+ *  points at the `openclaw-render` branch, rebuilt from main with deploy/openclaw/render.yaml
+ *  at its root (.github/workflows/openclaw-render-branch.yml). */
+export const OPENCLAW_RENDER_DEPLOY_URL = `https://render.com/deploy?repo=${REPO_URL}/tree/openclaw-render`;
+
+/** The company page on LinkedIn (a showcase page under Nometria). Listed in the
+ *  Organization structured data so search engines can tie the profile to the site. */
+export const LINKEDIN_URL = "https://www.linkedin.com/showcase/useagentfox/";
 
 /** Verified in components/marketing/editions.tsx and components/marketing/Playground.tsx. */
 export const SUPPORT_EMAIL = "support@nometria.com";

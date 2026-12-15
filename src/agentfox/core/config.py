@@ -757,8 +757,10 @@ class Settings(BaseSettings):
     aws_region: str | None = None
     bedrock_model: str = "anthropic.claude-sonnet-4-20250514-v1:0"
     vertex_project: str | None = None
-    vertex_location: str = "us-central1"
-    vertex_model: str = "gemini-2.0-flash"
+    # Google serves current Gemini models pay-as-you-go only from `global` and the `us`
+    # and `eu` multi-regions; `us` keeps processing in the US, as us-central1 did.
+    vertex_location: str = "us"
+    vertex_model: str = "gemini-3.5-flash-lite"
     # Govern through the routing layer teams already run, rather than compete.
     litellm_base_url: str | None = None
     litellm_api_key: str | None = None

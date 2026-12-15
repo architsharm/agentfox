@@ -305,7 +305,7 @@ def attention(
     findings = list(
         session.scalars(
             select(Finding)
-            .where(Finding.status == "open")
+            .where(Finding.status == "open", Finding.type != "shadow_agent")
             .order_by(Finding.created_at.desc())
             .limit(50)
         )
@@ -324,6 +324,31 @@ def attention(
             }
         )
 
+    # Registry observation owns shadow-agent detection. Reading its findings keeps
+    # one lifecycle: resolving the finding also removes the attention item.
+    shadow_findings = list(
+        session.scalars(
+            select(Finding)
+            .where(Finding.status == "open", Finding.type == "shadow_agent")
+            .order_by(Finding.created_at.desc())
+        )
+    )
+    for finding in shadow_findings:
+        items.append(
+            {
+                "kind": "shadow_agent",
+                "severity": finding.severity,
+                "title": finding.title,
+                "type": finding.type,
+                "subject": agents.get(
+                    finding.subject_id or "",
+                    (finding.evidence_json or {}).get("slug", finding.subject_type),
+                ),
+                "at": finding.created_at.isoformat(),
+                "href": f"{UI}/findings/{finding.id}",
+            }
+        )
+
     # A hand-off past its SLA is a person waiting, which outranks most findings.
     for handoff in session.scalars(select(Handoff).where(Handoff.status == "breached")):
         items.append(
@@ -335,29 +360,6 @@ def attention(
                 "subject": agents.get(handoff.agent_id or "", "agent"),
                 "at": handoff.created_at.isoformat(),
                 "href": f"{UI}/approvals?tab=escalation",
-            }
-        )
-
-    # Same definition as registry.service.detect_shadow_agents: a scan-proposed draft
-    # (and a draft somebody rejected) is unregistered but never ran, so it is waiting
-    # for review on the agents page, not "running and never registered".
-    shadow = list(
-        session.scalars(
-            select(Agent).where(
-                Agent.registered.is_(False), Agent.status.notin_(("draft", "rejected"))
-            )
-        )
-    )
-    for agent in shadow:
-        items.append(
-            {
-                "kind": "shadow_agent",
-                "severity": "high",
-                "title": f"'{agent.slug}' is running and was never registered",
-                "type": "shadow_agent",
-                "subject": agent.slug,
-                "at": agent.first_seen_at.isoformat() if agent.first_seen_at else "",
-                "href": f"{UI}/agents",
             }
         )
 

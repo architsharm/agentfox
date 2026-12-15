@@ -40,7 +40,7 @@ def _table(path: Path):
 
 
 def test_no_baseline_reason_says_its_action_happened():
-    doc = yaml.safe_load(BASELINE.read_text())
+    doc = yaml.safe_load(BASELINE.read_text(encoding="utf-8"))
     claims = {r["id"]: r["reason"] for r in doc["rules"] if _DONE.search(r.get("reason", ""))}
     assert claims == {}
 
@@ -53,7 +53,7 @@ def test_every_shipped_pack_is_checked():
 
 @pytest.mark.parametrize("path", POLICY_FILES, ids=lambda p: str(p.relative_to(PACKS)))
 def test_no_pack_reason_says_its_action_happened(path):
-    doc = yaml.safe_load(path.read_text()) or {}
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     claims = {
         r["id"]: r["reason"]
         for r in doc.get("rules") or []

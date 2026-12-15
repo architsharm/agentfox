@@ -63,6 +63,8 @@ hook's own check spends the approval, once.
 
 Direct enforcement without proxying — for teams that keep their own provider calls (X-1b), and what `agentfox.auto()` calls when it reports to an account. None of these routes requires a credential; a key that is sent must verify (else `401`) and binds its tenant. `mcp/call` governs a call to an MCP server tool, including schema-drift detection. The example below is illustrative; field names match `EnforcementResult.to_json()`.
 
+The guard routes are decision APIs: `POST /v1/guard/tool_call` answers HTTP 200 for an allow, a block and an escalation alike, and the caller branches on `verdict` (`escalate` adds `approval_id`). `POST /v1/mcp/call` is different because it sits in front of an MCP client that expects an HTTP error: an allow is HTTP 200 with the governed `result`, while a block is HTTP 403 in the `agentfox_policy_violation` envelope built by `_blocked_response`. An MCP escalation is returned in that same 403 envelope with `error.verdict = "escalate"` and `error.approval_id`, rather than as the provider proxy's HTTP 428. Both response shapes are implemented in `src/agentfox/apps/gateway/routes/inline.py`.
+
 ```jsonc
 // POST /v1/guard/tool_call
 {

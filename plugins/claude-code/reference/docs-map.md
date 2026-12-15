@@ -42,6 +42,7 @@ commit; `scripts/check/plugins.py` fails if a repo `.md` file is unclassified.
 | `docs/README.md` | the index of docs/: what each document is for and who it is for | Start here when you do not know which document answers a question |
 | `docs/getting-started.md` | the short path, then a linear first hour for a new user, ending with their own agent governed | Teaches; each step says what it proves; reference detail is in `docs/product-tour.md` |
 | `docs/deployment/systemd.md` | running the Python gateway as a reboot-persistent systemd user service, with separate database, evidence and signing-key storage | Self-hosters on Linux |
+| `docs/deployment/kubernetes.md` | running the gateway and dashboard on Kubernetes with plain manifests: secrets, services, probes, optional test Postgres and OPA, connecting agents and upgrades | Self-hosters on Kubernetes |
 | `docs/deployment/key-rotation.md` | rotating the token encryption and audit signing keys: `*_PREVIOUS` settings, `agentfox admin keys rotate`/`status`, the automatic `keys.rotate` job, what to do when rotation cannot finish | Anyone running a deployment |
 | `docs/evaluation/evidence-standards.md` | how to read any number in this repo, and the limits that apply before it | Read before quoting a benchmark |
 | `benchmarks/README.md` | which benchmark proves which claim | Index; quote numbers from the linked methodology only |
@@ -86,6 +87,7 @@ Quote coverage numbers only from these, and only after regenerating.
 | `deploy/aws-agentcore-interceptor/README.md` | governing an Amazon Bedrock AgentCore Gateway's MCP tool calls: deploying the REQUEST-interceptor Lambda (SAM), attaching it to the gateway, fail and block modes | Setup guide; `handler.py`, `template.yaml` |
 | `deploy/model-server/README.md` | running model-backed detectors on another machine (EC2, a GPU box) for a gateway that cannot hold weights; self-hosted LLMs for the judgment tiers and `trusted_model_hosts` | Setup guide; `agentfox serve models`, `AGENTFOX_MODEL_SERVER_URL` |
 | `sdk/openclaw/README.md` | using or changing the OpenClaw plugin (`@agentfox/openclaw`): what its `before_tool_call` hook checks, settings, approvals, limits; the kit is in `deploy/openclaw/` |
+| `sdk/hermes/README.md` | using or changing the Hermes Agent plugin: what its `pre_tool_call` hook checks, settings, approvals, limits; the kit is in `deploy/hermes/` |
 | `sdk/typescript/README.md` | using or changing the TypeScript client (`@agentfox/sdk`) for the `/v1/guard/*` routes |
 
 ## Class E — human-only: do not load into agent context

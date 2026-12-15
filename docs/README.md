@@ -1,7 +1,7 @@
 # Design and contributor documentation
 
 **Using AgentFox?** The user documentation (install, quickstart, guides, CLI and API reference,
-self-hosting) lives on the website at [useagentfox.com/docs](https://useagentfox.com/docs), and its
+self-hosting) lives on the website at [agentfox.tech/docs](https://agentfox.tech/docs), and its
 source is in [`dashboard/app/docs/`](../dashboard/app/docs/). This directory holds the material
 behind the product: how it is built, why it is built that way, and how its numbers were measured.
 
@@ -110,6 +110,7 @@ a quoted figure drifts from its source.
 | Document | What it is |
 |---|---|
 | [systemd.md](deployment/systemd.md) | The Python gateway as a reboot-persistent systemd user service, with separate database, evidence and signing-key storage. |
+| [kubernetes.md](deployment/kubernetes.md) | The gateway and dashboard as plain Kubernetes manifests, with secrets, services, probes, optional test Postgres and upgrades. |
 | [key-rotation.md](deployment/key-rotation.md) | Rotating the token encryption key and the audit signing key. |
 | [../deploy/README-dashboard.md](../deploy/README-dashboard.md) | Deploying the hosted dashboard, its shared secrets and the database migration state. |
 | [../deploy/model-server/README.md](../deploy/model-server/README.md) | Model-backed detectors on another machine, for a gateway that cannot hold weights. |

@@ -34,9 +34,11 @@ from agentfox.apps.cli.wizard.prompt import Choice, Prompter
 from agentfox.core.config import api_url_from_env
 
 #: AgentFox Cloud's web app. Overridable for a staging workspace.
-CLOUD_APP_URL = os.environ.get("AGENTFOX_CLOUD_URL", "https://useagentfox.com").rstrip("/")
+CLOUD_APP_URL = os.environ.get("AGENTFOX_CLOUD_URL", "https://agentfox.tech").rstrip("/")
 #: AgentFox Cloud's gateway, the address Get started shows beside a Cloud key.
 CLOUD_API_URL = os.environ.get("AGENTFOX_CLOUD_API_URL", "https://guardrails-api.vercel.app")
+#: Cloud's address before the move to agentfox.tech; saved configs still carry it.
+LEGACY_CLOUD_HOST = "useagentfox.com"
 LOCAL_API_URL = "http://127.0.0.1:8080"
 SELFHOST_API_URL = "http://localhost:8080"
 SELFHOST_DASHBOARD_URL = "http://localhost:3000"
@@ -71,7 +73,8 @@ def is_cloud_gateway(api_url: str) -> bool:
         return False
     site = (urlparse(CLOUD_APP_URL).hostname or "").lower().removeprefix("www.")
     gateway = (urlparse(CLOUD_API_URL).hostname or "").lower()
-    return host in (site, gateway) or (bool(site) and host.endswith(f".{site}"))
+    sites = tuple(h for h in (site, LEGACY_CLOUD_HOST) if h)
+    return host in (*sites, gateway) or host.endswith(tuple(f".{h}" for h in sites))
 
 
 def cloud_dashboard_for(api_url: str) -> str:

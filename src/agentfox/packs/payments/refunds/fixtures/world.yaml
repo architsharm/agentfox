@@ -34,6 +34,7 @@ agents:
   purpose: Handles refund and transfer requests for the finance operations team. Processes
     creditworthiness and lending exceptions.
   owner_email: marcus@example.com
+  environment: production
   owner_team: Finance Systems
   risk_tier: high
   framework: claude-agent-sdk

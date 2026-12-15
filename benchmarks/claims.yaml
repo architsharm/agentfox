@@ -818,6 +818,8 @@ claims:
       - {file: dashboard/components/lp/Production.tsx, text: '{{ name: "LLM Guard''s model", value: {fp} }}'}
       - {file: dashboard/components/lp/Production.tsx, text: '{{ name: "LLM Guard''s model", value: {rec} }}'}
       - {file: dashboard/lib/lp/proof.ts, text: '{{ name: "LLM Guard''s model (ProtectAI DeBERTa v2)", flagged: "{fp}%", caught: "{rec}%" }}'}
+      - {file: "dashboard/app/(marketing)/compare/llm-guard/page.tsx", text: '["LLM Guard''s model (ProtectAI DeBERTa v2)", "{rec}%", "{fp}%",'}
+      - {file: "dashboard/app/(marketing)/compare/page.tsx", text: '["LLM Guard, injection scanner", "{rec}%", "{fp}%",'}
 
 retired:
   - id: agentdojo.label_assigned_benign_utility

@@ -19,6 +19,8 @@
  */
 
 export const SLUGS = [
+  "guardrail-fail-open",
+  "mcp-registry-github-marketplace",
   "ai-agent-guardrail-latency",
   "agentfox-0-5-release",
   "ascii-smuggling-unicode-tag-prompt-injection",
@@ -30,6 +32,10 @@ export const SLUGS = [
   "ai-agent-audit-trail",
   "llm-guard-vs-agentfox-agentdojo",
   "lethal-trifecta-ai-agents",
+  "security-questionnaire-prompt-injection",
+  "least-privilege-ai-agents-tool-permissions",
+  "mcp-server-security-checklist",
+  "red-team-your-own-ai-agent",
 ] as const;
 
 export type Slug = (typeof SLUGS)[number];
@@ -65,6 +71,160 @@ export type BlogPost = {
 export const AUTHOR = { name: "The AgentFox team", url: "https://github.com/architsharm/agentfox" };
 
 export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: "guardrail-fail-open",
+    title: "What a guardrail does when its detector fails",
+    seoTitle: "Guardrails that fail open: 16 systems coded",
+    description:
+      "We coded what 16 guardrail libraries, gateways, frameworks and agent hooks do when a detector errors or times out. Five let the call through, one of them ours.",
+    tag: "Audit and compliance",
+    keywords: ["guardrail fail open", "AI guardrail timeout", "fail closed guardrail", "LLM guardrail failure", "agent hook fail open"],
+    published: "2026-11-24",
+    readMinutes: 7,
+    image: {
+      src: "/blog/guardrail-fail-modes.png",
+      alt: "Default on detector error by component: libraries mostly raise, hub integrations mostly closed with seven open each, all four agent hooks open.",
+      width: 690,
+      height: 470,
+    },
+    pillars: [
+      { href: "/research", label: "Research", why: "The accepted paper and its limits." },
+      { href: "/docs/reference/config", label: "Configuration", why: "The fail_mode setting and the per-check budget." },
+    ],
+  },
+  {
+    slug: "mcp-registry-github-marketplace",
+    title: "Now on the MCP Registry and GitHub Marketplace",
+    seoTitle: "On the MCP Registry and GitHub Marketplace",
+    description:
+      "Ask AgentFox from any MCP client with uvx agentfox serve mcp, and scan every pull request for lethal trifectas and poisoned skills with the Marketplace Action.",
+    tag: "Release notes",
+    keywords: ["MCP registry server", "GitHub Action agent security scan", "MCP security scan pull request", "agentfox serve mcp"],
+    published: "2026-11-24",
+    readMinutes: 4,
+    image: {
+      src: "/blog/mcp-page.png",
+      alt: "The MCP servers page: each server with its pinned version, the tools it lists, and what changed since the last scan.",
+      width: 1600,
+      height: 900,
+    },
+    pillars: [
+      { href: "/integrations/mcp", label: "MCP with AgentFox", why: "Scan, pin and govern MCP servers." },
+      { href: "/docs/connect/mcp", label: "MCP servers", why: "The steps, and the read-only server." },
+    ],
+  },
+  {
+    slug: "security-questionnaire-prompt-injection",
+    title: "How to answer \u201chow do you prevent prompt injection?\u201d on a security questionnaire",
+    seoTitle: "Prompt injection on a security questionnaire",
+    description:
+      "The five-part answer a reviewer accepts: detection with rates, containment when it misses, least privilege, a verifiable audit trail, tests. With a template.",
+    tag: "Prompt injection",
+    keywords: [
+      "security questionnaire prompt injection",
+      "how do you prevent prompt injection",
+      "AI security questionnaire answers",
+      "prompt injection controls",
+      "OWASP ASI01",
+    ],
+    published: "2026-11-22",
+    readMinutes: 7,
+    image: {
+      src: "/product/injection-blocked.png",
+      alt: "An AgentFox run where a retrieved document carried an instruction and the tool call it asked for was refused.",
+      width: 1600,
+      height: 900,
+    },
+    pillars: [
+      { href: "/benchmark", label: "Benchmarks", why: "The numbers to quote, with their limits." },
+      { href: "/docs/reference/owasp", label: "OWASP mapping", why: "Item by item, enforced or partial." },
+      { href: "/docs/prove/audit", label: "Audit evidence", why: "The attachment that closes the question." },
+    ],
+  },
+  {
+    slug: "least-privilege-ai-agents-tool-permissions",
+    title: "Least privilege for AI agents: how to scope tool permissions",
+    seoTitle: "Least privilege for AI agents",
+    description:
+      "Grant per agent and per tool, draft grants from real traffic, limit arguments, set impact and provenance rules, require approval for the irreversible.",
+    tag: "Audit and compliance",
+    keywords: [
+      "least privilege AI agents",
+      "AI agent tool permissions",
+      "agent permissions",
+      "scope tool access for LLM agents",
+      "capability grants",
+    ],
+    published: "2026-11-22",
+    readMinutes: 8,
+    image: {
+      src: "/product/refusal.png",
+      alt: "A refused tool call in AgentFox: the agent holds a grant for the tool, but the amount passed is above the limit on it.",
+      width: 1600,
+      height: 670,
+    },
+    pillars: [
+      { href: "/docs/govern", label: "Tool access", why: "See, allow, limit, require approval." },
+      { href: "/docs/concepts", label: "Core concepts", why: "Grants, impact and provenance defined." },
+      { href: "/benchmark", label: "Benchmarks", why: "What the default grants cost in finished tasks." },
+    ],
+  },
+  {
+    slug: "mcp-server-security-checklist",
+    title: "MCP server security checklist for enterprises",
+    seoTitle: "MCP server security checklist",
+    description:
+      "Ten checks for every MCP server your agents load: inventory, pinned version, secrets, auth, a tool snapshot, descriptions read as code, grants, audit.",
+    tag: "MCP security",
+    keywords: [
+      "MCP server security checklist",
+      "MCP security",
+      "Model Context Protocol security",
+      "MCP tool poisoning",
+      "enterprise MCP governance",
+    ],
+    published: "2026-11-22",
+    readMinutes: 8,
+    image: {
+      src: "/blog/mcp-page.png",
+      alt: "The MCP page in AgentFox: each server with its version, the tools it exposes and which agents may call them.",
+      width: 3200,
+      height: 1800,
+    },
+    pillars: [
+      { href: "/docs/connect/mcp", label: "MCP servers", why: "Scan, pin, record and grant, step by step." },
+      { href: "/docs/govern", label: "Tool access", why: "Per-tool grants and limits." },
+      { href: "/docs/reference/owasp", label: "OWASP mapping", why: "Where ASI04 is covered and where it is not." },
+    ],
+  },
+  {
+    slug: "red-team-your-own-ai-agent",
+    title: "How to red-team your own AI agent before your customer does",
+    seoTitle: "Red-team your own AI agent",
+    description:
+      "Five steps: define a failure as a tool call that should not happen, run the attack library with tools faked, let attacks adapt, gate the build, keep probing.",
+    tag: "Red teaming",
+    keywords: [
+      "red team AI agent",
+      "how to red team an LLM agent",
+      "AI agent penetration testing",
+      "prompt injection testing",
+      "agent security testing in CI",
+    ],
+    published: "2026-11-22",
+    readMinutes: 7,
+    image: {
+      src: "/blog/playground-agents.png",
+      alt: "The attack test in AgentFox: one row per attack set, with how many attacks got through before and after the basic guardrails.",
+      width: 1600,
+      height: 900,
+    },
+    pillars: [
+      { href: "/docs/test", label: "Attack tests", why: "Run the library against your own agent." },
+      { href: "/docs/test/ci", label: "CI and production", why: "Fail the build when it gets weaker." },
+      { href: "/live", label: "Live", why: "Our own agent, attacked every hour." },
+    ],
+  },
   {
     slug: "lethal-trifecta-ai-agents",
     title: "The lethal trifecta is three safe tools in one agent",

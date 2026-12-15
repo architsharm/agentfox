@@ -1,4 +1,4 @@
-"""The visible shape of the CLI: fourteen verbs in seven panels.
+"""The visible shape of the CLI: fifteen verbs in seven panels.
 
 The commands themselves live in their own modules (``commands/``, ``onboarding.py``,
 ``controls_cli.py`` …), each registered on the app under a working name. This module
@@ -42,11 +42,12 @@ START, DISCOVER, GOVERN, PROTECT, TEST, PROVE, OPERATE = (
     "Operate",
 )
 
-# The visible top level, in the order `--help` lists it. Keep this at fourteen or
+# The visible top level, in the order `--help` lists it. Keep this at fifteen or
 # fewer: tests/apps/cli/test_cli_layout.py enforces the ceiling.
 VISIBLE: list[tuple[str, str]] = [
     ("up", START),
     ("init", START),
+    ("disconnect", START),
     ("demo", START),
     ("scan", DISCOVER),
     ("agents", DISCOVER),
@@ -63,7 +64,7 @@ VISIBLE: list[tuple[str, str]] = [
 
 # Top-level commands that still work but are not listed. `demo` is listed again: the
 # README's "look around first" names it, and a command the README sends people to has
-# to be findable in `--help`. `login` is unlisted to keep the panels at fourteen; the
+# to be findable in `--help`. `login` is unlisted to keep the panels at fifteen; the
 # root epilog names it, and every "key rejected" message points at it.
 HIDDEN_TOP_LEVEL: frozenset[str] = frozenset({"login"})
 
@@ -352,7 +353,7 @@ def apply_layout(app: typer.Typer) -> None:
     findings_info = find("findings")
     app.registered_commands.remove(findings_info)
     findings_app = _new_group(
-        "What was found, worst first: the list `agentfox.auto()` points to.\n\n"
+        "What was found, worst first.\n\n"
         "`agentfox findings [--severity high] [--limit 50] [--json]` lists the open ones, "
         "worst first (the default); `agentfox findings show <id>` shows one in full; "
         "`agentfox findings --types` lists the kinds there are.",

@@ -78,7 +78,9 @@ def test_enterprise_commands_say_so_on_the_open_core(tmp_path):
 
 
 def test_the_reference_badges_enterprise_commands():
-    cli = json.loads((REPO / "dashboard/lib/generated/reference/cli.json").read_text())
+    cli = json.loads(
+        (REPO / "dashboard/lib/generated/reference/cli.json").read_text(encoding="utf-8")
+    )
     nodes: dict[str, dict] = {}
 
     def walk(node: dict) -> None:

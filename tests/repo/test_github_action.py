@@ -98,7 +98,7 @@ def test_an_ungoverned_call_is_told_the_fix_in_its_own_language():
 
 
 def test_action_inputs_reach_the_script():
-    action = yaml.safe_load((REPO / "action.yml").read_text())
+    action = yaml.safe_load((REPO / "action.yml").read_text(encoding="utf-8"))
     run = action["runs"]["steps"][-1]["run"]
     for flag in ("--path", "--fail-on", "--json-out"):
         assert flag in run

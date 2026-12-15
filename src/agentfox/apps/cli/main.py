@@ -26,6 +26,7 @@ from agentfox.apps.cli.commands.detectors import detectors_app
 from agentfox.apps.cli.commands.evals import eval_app
 from agentfox.apps.cli.commands.hooks import hooks_app
 from agentfox.apps.cli.commands.policy import policy_app
+from agentfox.apps.cli.commands.projects import register as _register_projects
 from agentfox.apps.cli.commands.proposals import proposals_app
 from agentfox.apps.cli.commands.redteam import redteam_app
 from agentfox.apps.cli.commands.scan import scan_app
@@ -66,6 +67,7 @@ app.add_typer(hooks_app, name="hooks")
 # ten minutes.
 _register_up(app)
 _register_onboarding(app)
+_register_projects(app)
 _register_quickscan(app)
 _register_auth(app)
 _register_controls(app)

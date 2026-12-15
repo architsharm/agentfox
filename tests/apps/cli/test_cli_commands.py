@@ -294,9 +294,9 @@ def test_entitlement_report_hint_names_a_real_command():
 
 
 def test_policy_effective_defaults_to_the_gateways_environment(monkeypatch):
-    """The runtime resolves an agent in its registered environment (production by
-    default), not the CLI's configured one: defaulting to "development" showed rules the
-    gateway was not applying."""
+    """The runtime resolves an agent in its registered environment (production for the
+    seeded agents), not the CLI's configured one: defaulting to "development" showed rules
+    the gateway was not applying."""
     from agentfox.core.config import reset_settings_cache
 
     _seed()
@@ -319,7 +319,7 @@ def test_policy_effective_defaults_to_the_gateways_environment(monkeypatch):
 
 
 def test_console_script_points_at_main():
-    project = tomllib.loads((REPO / "pyproject.toml").read_text())
+    project = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
     assert project["project"]["scripts"]["agentfox"] == "agentfox.apps.cli.main:main"
 
 

@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-README = (REPO_ROOT / "README.md").read_text()
+README = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
 
 BLOB = "https://github.com/architsharm/agentfox/blob/main/"
 TREE = "https://github.com/architsharm/agentfox/tree/main/"
@@ -55,8 +55,8 @@ def test_site_docs_links_land_on_a_real_page() -> None:
     docs = REPO_ROOT / "dashboard" / "app" / "docs"
     missing = []
     for url in _targets():
-        if url.startswith("https://useagentfox.com/docs"):
-            path = url[len("https://useagentfox.com/docs") :].split("#", 1)[0].strip("/")
+        if url.startswith("https://agentfox.tech/docs"):
+            path = url[len("https://agentfox.tech/docs") :].split("#", 1)[0].strip("/")
             if not (docs / path / "page.tsx").is_file():
                 missing.append(url)
     assert not missing, f"README links to docs pages that do not exist: {missing}"

@@ -95,6 +95,11 @@ CLI_RULES: list[tuple[re.Pattern[str], str]] = [
         "refused until now; a revoke refuses calls that were working.",
     ),
     (
+        r"disconnect" + _END,
+        "disconnects a project: its agents' guardrails are emptied and their tool "
+        "permissions revoked.",
+    ),
+    (
         r"(?:permit\s+user|entitlement\s+grant)" + _END,
         "grants an end user access to a resource pattern.",
     ),

@@ -550,7 +550,7 @@ def test_injection_similarity_corpus_is_bundled_and_well_formed():
     from agentfox.capabilities.detection.adapters.embeddings import _CORPUS_PATH
 
     assert _CORPUS_PATH.exists()
-    data = json.loads(_CORPUS_PATH.read_text())
+    data = json.loads(_CORPUS_PATH.read_text(encoding="utf-8"))
     assert len(data["attack"]) > 20
     assert len(data["benign"]) > 20
     for row in data["attack"] + data["benign"]:

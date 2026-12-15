@@ -445,7 +445,7 @@ def test_ui_pages_are_named_only_when_a_dashboard_is_set_up(tmp_path, monkeypatc
     assert dashboard_url() == "https://app.x.test"
     source = (
         Path(__file__).resolve().parents[3] / "src/agentfox/apps/cli/commands/redteam.py"
-    ).read_text()
+    ).read_text(encoding="utf-8")
     # The only "Policies → Libraries" left is behind the dashboard check.
     assert source.count("Policies → Libraries") == 1
     assert "if dashboard_url()" in source

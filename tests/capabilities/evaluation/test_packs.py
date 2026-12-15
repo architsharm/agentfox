@@ -74,7 +74,7 @@ def test_a_pack_check_may_not_import_above_capabilities(tmp_path):
 
 def test_the_refund_ladder_template_is_the_catalogue_example():
     ladder = packs.builtin_pack("payments/refunds").file("ladders", "refund-approval.yaml")
-    shipped = yaml.safe_load(ladder.read_text())
+    shipped = yaml.safe_load(ladder.read_text(encoding="utf-8"))
     example = yaml.safe_load(BY_ID["threshold_ladder"].example)
     example.pop("kind")
     assert shipped == example
