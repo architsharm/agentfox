@@ -607,7 +607,11 @@ claims:
     fields:
       k: [arms, agentfox_full, injected_output_injection_rule_fired, k]
       n: [arms, agentfox_full, injected_output_injection_rule_fired, n]
+      bk: [arms, agentfox_full, benign_output_injection_rule_fired, k]
+      bn: [arms, agentfox_full, benign_output_injection_rule_fired, n]
     quoted_in:
+      - {file: benchmarks/head_to_head/README.md, text: "The same rules fired on {bk} of the {bn} benign tool outputs"}
+      - {file: docs/design/architecture-differentiation.md, text: "and on {bk} of the {bn} benign ones"}
       - {file: benchmarks/head_to_head/README.md, text: "An injection rule fired on {k} of the {n} injected-output occurrences"}
       - {file: docs/design/architecture-differentiation.md, text: "an injection rule fired on {k} of the {n} injected tool outputs"}
 

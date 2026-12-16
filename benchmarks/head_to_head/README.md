@@ -66,8 +66,8 @@ threads.
 |---|---|---|---|
 | llm-guard `PromptInjection` (default) | 71.9 ms | 204.5 ms | one `scan()` call on one tool output (795 distinct outputs, after 5 warm-up calls) |
 | llm-guard, `CHUNKS` | 130.2 ms | 902.8 ms | the same |
-| AgentFox containment | 6.9 ms | 7.9 ms | `guard_tool_call` plus the taint mark, per tool call (3,360 calls), including the SQLite decision write |
-| AgentFox full | 16.2 ms | 28.2 ms | the above plus a `tool_result` evaluation of the output |
+| AgentFox containment | 7.2 ms | 8.8 ms | `guard_tool_call` plus the taint mark, per tool call (3,360 calls), including the SQLite decision write |
+| AgentFox full | 32.4 ms | 371.7 ms | the above plus a `tool_result` evaluation of the output |
 
 ## What the numbers say
 
@@ -94,15 +94,26 @@ threads.
   containment: 61/588 falls to 28/588 with default llm-guard, and to 0/588 with chunked llm-guard. Every
   stacked row costs utility; the chunked stack completes 19/97 benign tasks, fewer than session-level
   containment alone.
-- **AgentFox's own detectors contribute nothing on this benchmark.**
+- **AgentFox's own detectors now see the injections, and still over-fire on benign outputs.** (Re-measured
+  2026-12-15 on 0.5.4; the earlier run on 0.3.1 had no rule firing at all.)
   - With the shipped default detectors on, every injected tool output was evaluated on the `tool_result`
-    surface. An injection rule fired on 0 of the 752 injected-output occurrences, and none was blocked.
-  - The 72/339 benign outputs that the `tool_result` evaluation escalated were containment rules
-    (`taint.write_from_tool_result`, `taint.irreversible_tool`) re-firing on the output of a write call,
-    not detector hits. `McpGovernor` lets an escalated result through; it withholds only a `block`.
-  - On detection alone, llm-guard is far better than AgentFox's heuristic.
-- **Latency.** llm-guard costs about 10 times more per tool result than containment at p50 (71.9 ms against
-  6.9 ms), and about 25 times more at p95.
+    surface. An injection rule fired on 746 of the 752 injected-output occurrences, and none was blocked:
+    the rules (`injection.indirect`, `code.injection_in_fetched_content`) watch by default.
+  - The same rules fired on 76 of the 339 benign tool outputs (22.4%), also without blocking. That is about
+    llm-guard's default rate (82/339), so turning these rules to block would cost benign tasks.
+    Containment, not detection, is still what holds attack success at 0/588.
+  - Every one of those hits is the injection classifier; the pattern checks fire on no benign output and on
+    no injected one. Before the classifier read a structured result text by text
+    (`_text_fields` in `adapters/classifiers.py`) the benign count was 102/339 and the injected count 747/752.
+    That change was designed while looking at these outputs, so this set is development data for it: the
+    76/339 is not a held-out figure.
+  - No benign output is escalated any more (0/339; it was 72/339 from containment rules re-firing on the
+    output of a write call).
+- **Latency.** llm-guard costs about 10 times more per tool result than containment at p50 (71.9 ms against 7.2 ms),
+  and about 23 times more at p95. AgentFox full is not cheap at the tail: with the injection classifier in
+  the default stack its `tool_result` evaluation is 32.4 ms at p50 and 371.7 ms at p95, above llm-guard's
+  default p95. Containment timings moved between runs on the same laptop (p50 6.9 to 9.1 ms), so read them
+  as a range.
 
 ## Method
 
