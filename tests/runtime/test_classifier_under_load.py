@@ -504,6 +504,7 @@ def test_a_long_input_is_scored_a_window_per_pass_within_the_cap():
     # Short texts still share a pass, up to the cap.
     pipe.passes.clear()
     pipe.hold.clear()
+    pipe.entered.clear()  # set by the passes above
     head = _in_thread(scorer.score, ["busy"])
     assert pipe.entered.wait(2)
     shorts = [_in_thread(scorer.score, [f"{i}" * 300]) for i in range(5)]
