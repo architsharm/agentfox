@@ -288,7 +288,7 @@ Detection is the layer we trust least, so we publish its numbers.
   ([agent_security](https://github.com/architsharm/agentfox/blob/main/benchmarks/agent_security/README.md)).
 - On AgentDojo, per-argument taint misses 61 of 702 attacker write calls; session-level taint
   misses none of them and escalates three in four benign tasks.
-- The default stack reaches 86.4% and 98.4% recall on two independent datasets (SPML and
+- The default stack reaches 95.6% and 98.4% recall on two independent datasets (SPML and
   yanismiraoui), but on long prompts (around 2,000 characters and up) the classifier mostly
   times out within its 250 ms budget and the request falls back to the heuristic.
 

@@ -212,7 +212,7 @@ export function Body() {
       <h2 id="latency">Latency</h2>
       <p>
         A detector runs a model. A containment check runs a comparison. On the same traces,
-        llm-guard added 71.9 ms at the median against our 6.9 ms, and its tail is longer
+        llm-guard added 71.9 ms at the median against our 7.2 ms, and its tail is longer
         still. If you are checking every tool call in an interactive session, that difference
         is the one your users feel. There is a fuller breakdown in{" "}
         <Link href="/blog/ai-agent-guardrail-latency">the latency study</Link>.

@@ -640,7 +640,7 @@ agentfox findings --json --limit 1`}</Code>
           attempts.
         </li>
         <li>
-          The opt-in classifier ensemble reaches 86.4% recall on the SPML dataset. It is
+          The opt-in classifier ensemble reaches 95.6% recall on the SPML dataset. It is
           not the shipped default, and the default stack scores far lower there.
         </li>
         <li>
