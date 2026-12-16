@@ -24,6 +24,13 @@ package (see [below](#vendored-wheels)):
 uvx pre-commit install
 ```
 
+### Windows checkouts
+
+The repository's `.gitattributes` keeps text files at LF in every working tree, including
+Windows. You do not need to change `core.autocrlf`: the checkout attributes take precedence,
+so vendored wheels and their diffs match the source byte for byte. Binary artifacts such as
+wheels and images are marked binary there.
+
 ## The contract: `just ci`
 
 `just ci` runs what [CI](.github/workflows/ci.yml) runs: ruff at CI's pinned version, the
@@ -54,7 +61,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md) first. It has the domain model, a tool c
 through the code, a map of every package, the invariants you must not break, and where to
 start for the common changes (a detector, a policy condition, a CLI command, an HTTP route, a
 docs page, a benchmark). [docs/README.md](docs/README.md) indexes the deeper design material.
-User-facing documentation is the website, [useagentfox.com/docs](https://useagentfox.com/docs),
+User-facing documentation is the website, [agentfox.tech/docs](https://agentfox.tech/docs),
 and its source is `dashboard/app/docs/`.
 
 ## Where code goes

@@ -16,7 +16,7 @@
 import { env } from "@/lib/env";
 
 /** Production host. The custom domain, replacing guardrails-agentfox.vercel.app. */
-const FALLBACK_SITE_URL = "https://useagentfox.com";
+const FALLBACK_SITE_URL = "https://agentfox.tech";
 
 /** No trailing slash, so `new URL(path, SITE_URL)` and template literals agree. */
 export const SITE_URL = (env("SITE_URL") || FALLBACK_SITE_URL).replace(/\/+$/, "");

@@ -287,6 +287,14 @@ class Settings(BaseSettings):
     # Classifier scores kept per model, by a hash of the text (system prompts, tool
     # descriptions and retrieved chunks repeat). 0 turns the cache off.
     classifier_cache_size: int = 4096
+    # The most padded text one classifier forward pass may hold: texts in the pass
+    # times the longest one, in characters. A pass cannot be stopped once started, so
+    # this bounds how long a short check can wait behind someone else's long one
+    # (PIGuard on one CPU thread: one full 256-token window, about 1,250 characters,
+    # takes about 77 ms; a 4,000-character input in one pass took 258 ms). Long input
+    # is scored a window per pass, in turn with other requests, and dropped between
+    # passes once its caller stops waiting. A single text always fits. 0: no cap.
+    classifier_max_pass_chars: int = 1500
 
     # --- Enforcement (Pillar 3) -----------------------------------------
     # Hard budget for the whole pre-flight pipeline, and per detector.
@@ -757,8 +765,10 @@ class Settings(BaseSettings):
     aws_region: str | None = None
     bedrock_model: str = "anthropic.claude-sonnet-4-20250514-v1:0"
     vertex_project: str | None = None
-    vertex_location: str = "us-central1"
-    vertex_model: str = "gemini-2.0-flash"
+    # Google serves current Gemini models pay-as-you-go only from `global` and the `us`
+    # and `eu` multi-regions; `us` keeps processing in the US, as us-central1 did.
+    vertex_location: str = "us"
+    vertex_model: str = "gemini-3.5-flash-lite"
     # Govern through the routing layer teams already run, rather than compete.
     litellm_base_url: str | None = None
     litellm_api_key: str | None = None
@@ -887,6 +897,21 @@ def run_dir() -> Path:
     ``AGENTFOX_RUN_DIR``."""
     override = os.environ.get(f"{ENV_PREFIX}RUN_DIR")
     return Path(override).expanduser() if override else STATE_ROOT / "run"
+
+
+def ensure_run_dir() -> Path:
+    """`run_dir`, created 0700. The hook daemon's socket lives there by default and
+    `hooks.daemon.ensure_run_dir` refuses any other mode, so every writer creates it
+    this way. A 0755 one left by an older version is tightened when it is ours and
+    nobody else could have written to it; anything else is left for the daemon to refuse."""
+    path = run_dir()
+    path.mkdir(parents=True, exist_ok=True, mode=0o700)
+    info = path.stat()
+    mode = info.st_mode & 0o777
+    ours = not hasattr(os, "getuid") or info.st_uid == os.getuid()
+    if mode != 0o700 and ours and not mode & 0o022:
+        path.chmod(0o700)
+    return path
 
 
 #: The account's gateway address and API key, as everything outside the gateway reads

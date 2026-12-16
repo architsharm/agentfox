@@ -96,7 +96,7 @@ def test_an_unreadable_source_value_is_reported_not_skipped(sandbox):
 def test_the_real_manifest_parses_and_every_source_exists():
     import yaml
 
-    manifest = yaml.safe_load((REPO / "benchmarks" / "claims.yaml").read_text())
+    manifest = yaml.safe_load((REPO / "benchmarks" / "claims.yaml").read_text(encoding="utf-8"))
     for claim in manifest["claims"]:
         assert (REPO / claim["source"]).exists(), claim["source"]
         for quote in claim["quoted_in"]:
@@ -169,7 +169,7 @@ def test_a_retired_figure_that_comes_back_is_caught(tmp_path):
 def test_every_retired_entry_names_files_that_exist():
     import yaml
 
-    manifest = yaml.safe_load((REPO / "benchmarks" / "claims.yaml").read_text())
+    manifest = yaml.safe_load((REPO / "benchmarks" / "claims.yaml").read_text(encoding="utf-8"))
     for retired in manifest.get("retired", []):
         for pattern in retired["files"]:
             files = claims.expand(REPO, pattern)

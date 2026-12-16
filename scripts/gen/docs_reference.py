@@ -216,6 +216,18 @@ def _body(spec: dict[str, Any], op: dict[str, Any]) -> dict[str, Any] | None:
     return {"model": model, "fields": fields}
 
 
+def _responses(op: dict[str, Any]) -> list[dict[str, str]]:
+    rows = []
+    for status, response in (op.get("responses") or {}).items():
+        description = _clean(response.get("description"))
+        # FastAPI adds these two to nearly every operation. They are not the route's
+        # contract, and printing them hundreds of times would drown the ones that are.
+        if not description or description in {"Successful Response", "Validation Error"}:
+            continue
+        rows.append({"status": str(status), "description": description})
+    return sorted(rows, key=lambda row: int(row["status"]) if row["status"].isdigit() else 999)
+
+
 def build_api() -> dict[str, Any]:
     import os
     import tempfile
@@ -233,27 +245,28 @@ def build_api() -> dict[str, Any]:
             if method.upper() not in ("GET", "POST", "PUT", "PATCH", "DELETE"):
                 continue
             doc = _clean(op.get("description"))
-            routes.append(
-                {
-                    "method": method.upper(),
-                    "path": path,
-                    "section": _section(path),
-                    "audience": _audience(path),
-                    "summary": (doc.split("\n\n", 1)[0].replace("\n", " ") if doc else "")
-                    or _clean(op.get("summary", "")),
-                    "description": doc,
-                    "params": [
-                        {
-                            "name": p.get("name"),
-                            "in": p.get("in"),
-                            "required": bool(p.get("required")),
-                            "type": (p.get("schema") or {}).get("type"),
-                        }
-                        for p in op.get("parameters", [])
-                    ],
-                    "body": _body(spec, op),
-                }
-            )
+            route = {
+                "method": method.upper(),
+                "path": path,
+                "section": _section(path),
+                "audience": _audience(path),
+                "summary": (doc.split("\n\n", 1)[0].replace("\n", " ") if doc else "")
+                or _clean(op.get("summary", "")),
+                "description": doc,
+                "params": [
+                    {
+                        "name": p.get("name"),
+                        "in": p.get("in"),
+                        "required": bool(p.get("required")),
+                        "type": (p.get("schema") or {}).get("type"),
+                    }
+                    for p in op.get("parameters", [])
+                ],
+                "body": _body(spec, op),
+            }
+            if responses := _responses(op):
+                route["responses"] = responses
+            routes.append(route)
     routes.sort(key=lambda r: (r["audience"] != "public", r["section"], r["path"], r["method"]))
     return {"generated_by": "scripts/gen/docs_reference.py", "count": len(routes), "routes": routes}
 

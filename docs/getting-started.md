@@ -1,7 +1,7 @@
 # Getting started
 
 The short path first: your repository connected and its agents tested in a few minutes. The
-same steps, with screenshots, are at <https://useagentfox.com/docs/quickstart>. After it comes a
+same steps, with screenshots, are at <https://agentfox.tech/docs/quickstart>. After it comes a
 longer first hour, offline, that shows what each piece does and how to check it. This page teaches;
 the [product tour](product-tour.md) is the reference for every integration surface and command.
 
@@ -9,7 +9,7 @@ You need Python 3.11 or newer.
 
 ## The short path: with the dashboard
 
-1. Sign up at <https://useagentfox.com/login>. The Agents page opens on **Connect your first
+1. Sign up at <https://agentfox.tech/login>. The Agents page opens on **Connect your first
    agent**. Press **Create a key**: a workspace API key (`nom_api_…`), shown once.
 2. In your repository, run the command the card shows, with your key and server filled in:
 
@@ -72,7 +72,7 @@ way. The lookup order is in the
 Every command here was run before it was written down, and each step says what it proves. No
 API key, no model weights, no network egress: the built-in `echo` model provider makes the
 whole enforcement path work with nothing else installed. To see the product before installing
-anything, the hosted playground needs no account: <https://useagentfox.com/playground>.
+anything, the hosted playground needs no account: <https://agentfox.tech/playground>.
 
 **Vocabulary used throughout:**
 

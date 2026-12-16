@@ -218,7 +218,7 @@ export function articleOgImage({ kicker, title }: { kicker: string; title: strin
             color: MK.faint,
           }}
         >
-          <span style={{ display: "flex", color: MK.brand }}>useagentfox.com/blog</span>
+          <span style={{ display: "flex", color: MK.brand }}>agentfox.tech/blog</span>
           <span style={{ display: "flex", color: MK.border }}>·</span>
           <span style={{ display: "flex" }}>Open source, Apache-2.0</span>
         </div>

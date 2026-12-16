@@ -40,6 +40,11 @@ from agentfox.capabilities.detection.warmup import WARMING, warming
 from agentfox.capabilities.judgment.jev import MALFORMED, OUTAGE
 from agentfox.core.config import get_settings
 
+#: A detector's timeout `cause` when it spent its allowance waiting behind other
+#: requests, for a pool worker or the shared model (`CallScope.queued`), not running
+#: slow itself.
+QUEUED = "queued"
+
 log = logging.getLogger(__name__)
 
 #: A thread pool is a long-lived, reusable resource — not a per-request
@@ -168,8 +173,8 @@ class PipelineResult:
                 )
                 if error:
                     why = f"error: {str(error)[:200]}"
-            elif run.status == "unavailable" and (run.raw or {}).get("cause"):
-                why = f"unavailable ({run.raw['cause']})"
+            elif run.status in ("unavailable", "timeout") and (run.raw or {}).get("cause"):
+                why = f"{run.status} ({run.raw['cause']})"
             out[key] = why
         return out
 
@@ -192,6 +197,14 @@ class PipelineResult:
             return {
                 "cause": f"it cannot run here: {reason}" if reason else "it cannot run here",
                 "fix": _install_fix(str(reason), detector) or lists,
+            }
+        if status == "timeout" and raw.get("cause") == QUEUED:
+            return {
+                "cause": "it waited behind other requests (for the shared model or a worker) "
+                "and did not answer within its allowance, so the check was answered without it",
+                "fix": "Give the process that runs checks more CPU (or a GPU) or fewer "
+                "concurrent long inputs, or set AGENTFOX_FAIL_MODE=closed to block checks "
+                "answered without it.",
             }
         if status == "timeout":
             allowance = f"{run.duration_ms:.0f} ms" if run is not None and run.duration_ms else ""
@@ -456,8 +469,12 @@ class DetectorPipeline:
         deadline = started + effective_budget / 1000
         futures: dict = {}
         scopes: dict[str, CallScope] = {}
+        # Who the call is for, so the model scheduler takes turns between clients.
+        from agentfox.core.tenancy import bound_org
+
+        client = f"{bound_org() or ''}/{context.agent_slug or ''}"
         for d in pooled:
-            scope = scopes[d.key] = CallScope(deadline)
+            scope = scopes[d.key] = CallScope(deadline, client=client)
             ctx = contextvars.copy_context()
             ctx.run(enter_scope, scope)
             futures[self._pool_for(d).submit(ctx.run, self._run_one, d, content, context)] = d
@@ -524,19 +541,20 @@ class DetectorPipeline:
                 # The worker thread keeps running (Python cannot pre-empt it); we
                 # stop *waiting*, which is what protects the caller's latency. The
                 # detector is recorded as degraded so control status reflects it.
+                # Still queued (not started): drop it. Left in the pool it runs anyway
+                # after the request has moved on, delaying the next request's detectors.
+                queued = future.cancel() or scopes[detector.key].queued
                 result.results.append(
                     DetectorResult(
                         detector_key=detector.key,
                         version=detector.version,
                         status="timeout",
                         duration_ms=allowance,
+                        raw={"cause": QUEUED} if queued else {},
                     )
                 )
                 result.degraded.append(detector.key)
                 _judge_out(result, detector, context)
-                # Still queued (not started): drop it. Left in the pool it runs anyway
-                # after the request has moved on, delaying the next request's detectors.
-                future.cancel()
                 # Started and waiting on a model: drop its texts from the inference
                 # queue and release the thread.
                 scopes[detector.key].abandon()

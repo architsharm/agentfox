@@ -16,7 +16,9 @@ import pytest
 from typer.testing import CliRunner
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATES = json.loads((REPO_ROOT / "dashboard/lib/marketing/templates.json").read_text())
+TEMPLATES = json.loads(
+    (REPO_ROOT / "dashboard/lib/marketing/templates.json").read_text(encoding="utf-8")
+)
 
 
 def _run_policy(lines: list[str]) -> str:

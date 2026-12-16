@@ -184,7 +184,7 @@ def test_the_classifier_backstop_runs_after_the_response_and_is_recorded(session
             seen_defer.append(bool((context.extra or {}).get("defer_backstop")))
             return []
 
-        def backstop(self, content):
+        def backstop(self, content, fields=False):
             _time.sleep(0.2)
             return [Detection(entity_type="INJECTION.JAILBREAK", score=0.95, end=len(content),
                               sample="…", detail={"advisory": True})]  # fmt: skip

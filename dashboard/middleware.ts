@@ -135,11 +135,14 @@ export function middleware(req: NextRequest) {
     }
   }
 
-  // Local auto-login: `next dev` only, and only when dashboard/.env.local supplies a
-  // token minted with `agentfox auth issue`. Production builds never take this path.
+  // Local auto-login: `next dev` only, and only when dashboard/.env.local supplies both
+  // a token minted with `agentfox auth issue` and the opt-in flag. Production builds
+  // never take this path. The token alone must not sign every cookieless request in:
+  // it is also what /dev/as/admin uses, and signed-out pages have to stay reachable.
   const devToken = process.env.AGENTFOX_DEV_SESSION_TOKEN;
   if (
     process.env.NODE_ENV === "development" &&
+    process.env.AGENTFOX_DEV_AUTO_LOGIN === "1" &&
     devToken &&
     req.method === "GET" &&
     !req.cookies.get(SESSION_COOKIE)?.value &&

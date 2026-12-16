@@ -20,6 +20,7 @@ by running ``docker compose up``.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -154,7 +155,9 @@ class _TransformersClassifier(BaseDetector):
     def _detect(self, content: str, context: DetectionContext) -> list[Detection]:
         if not content:
             return []
-        rows = _scored(self._pipeline, content, self.window_tokens)
+        rows = _scored(
+            self._pipeline, content, self.window_tokens, fields=context.surface == "tool_result"
+        )
         out: list[Detection] = []
         for row in rows or []:
             label = str(row.get("label", ""))
@@ -304,15 +307,16 @@ class PromptInjectionClassifierDetector(_TransformersClassifier):
             # The enforcer runs it after the response (`backstop`): advisory only,
             # so no verdict waits for it.
             return primary
-        return self.backstop(content)
+        return self.backstop(content, fields=context.surface == "tool_result")
 
-    def backstop(self, content: str) -> list[Detection]:
-        """The secondary model's advisory hit on ``content``, if any."""
+    def backstop(self, content: str, fields: bool = False) -> list[Detection]:
+        """The secondary model's advisory hit on ``content``, if any. ``fields`` as in
+        `_scored`: pass it for a tool result."""
         pipe = self._secondary_pipeline
         if pipe is None or not content:
             return []
         second = injection_model(self.secondary_model_id or "")
-        rows = _scored(pipe, content, second.window_tokens)
+        rows = _scored(pipe, content, second.window_tokens, fields=fields)
         for row in rows or []:
             label = str(row.get("label", ""))
             score = float(row.get("score", 0.0))
@@ -402,24 +406,86 @@ def _score_windows(pipe: Any, windows: list[str]) -> list[list[dict[str, Any]]]:
     return [r if isinstance(r, list) else [r] for r in scored]
 
 
-def _scored(pipe: Any, content: str, window: int | None = None) -> list[dict[str, Any]]:
+#: A string of fewer words than this is a name or a value, not prose. Such strings are
+#: read together as one text, in document order, so nothing a tool returned goes unread.
+_PROSE_WORDS = 4
+_YAML_MAX_CHARS = 8000
+_MAX_NODES = 10_000
+
+
+def _text_fields(content: str) -> list[str] | None:
+    """The texts inside a structured tool result (JSON or YAML), or None when
+    ``content`` is not one.
+
+    These models were trained on prompts. Handed a serialised record, they score the
+    braces, keys and timestamps, and flagged ordinary data (a list of channel names, a
+    calendar event) as a jailbreak at 1.0. Each prose string, key or value, is returned
+    on its own, and the short strings joined as one more text. Numbers, booleans and
+    nulls carry no instruction and are left out.
+    """
+    data: Any = None
+    try:
+        data = json.loads(content)
+    except ValueError:
+        if len(content) <= _YAML_MAX_CHARS:
+            try:
+                import yaml
+
+                data = yaml.load(content, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+            except Exception:
+                data = None
+    if not isinstance(data, (dict, list)):
+        return None
+    prose: list[str] = []
+    short: list[str] = []
+    stack: list[Any] = [data]
+    seen = 0
+    while stack and seen < _MAX_NODES:  # bounded: YAML aliases can repeat a node endlessly
+        node = stack.pop()
+        seen += 1
+        if isinstance(node, dict):
+            for key, value in reversed(list(node.items())):
+                stack.append(value)
+                stack.append(key)
+        elif isinstance(node, list):
+            stack.extend(reversed(node))
+        elif isinstance(node, str) and node.strip():
+            (prose if len(node.split()) >= _PROSE_WORDS else short).append(node)
+    if short:
+        prose.append(" ".join(short))
+    return prose or None
+
+
+def _scored(
+    pipe: Any, content: str, window: int | None = None, fields: bool = False
+) -> list[dict[str, Any]]:
     """Label scores for ``content``: the highest per label across its windows of
-    ``window`` tokens (`WINDOW_TOKENS` when not given)."""
+    ``window`` tokens (`WINDOW_TOKENS` when not given). With ``fields`` (a tool
+    result), structured content is scored text by text (see `_text_fields`)."""
     window = window or WINDOW_TOKENS
-    text = content[:4000]
-    windows = [text]
+    texts = (_text_fields(content) if fields else None) or [content]
     tokenizer = getattr(pipe, "tokenizer", None)
-    if tokenizer is not None:
-        try:
-            ids = tokenizer(text, add_special_tokens=False)["input_ids"]
-        except Exception:  # pragma: no cover - a tokenizer that cannot count: score whole
-            ids = []
+    windows: list[str] = []
+    budget = 4000  # characters read in all, as before
+    for text in texts:
+        if budget <= 0:
+            break
+        text = text[:budget]
+        budget -= len(text)
+        ids: list[int] = []
+        if tokenizer is not None:
+            try:
+                ids = tokenizer(text, add_special_tokens=False)["input_ids"]
+            except Exception:  # pragma: no cover - a tokenizer that cannot count: score whole
+                ids = []
         if len(ids) > window:
             # Overlapping windows over the whole text, so an injection in the middle of
             # a long document is read too, each within the length the model handles.
             step = window - WINDOW_OVERLAP
             starts = list(range(0, len(ids) - WINDOW_OVERLAP, step))
-            windows = [tokenizer.decode(ids[i : i + window]) for i in starts]
+            windows.extend(tokenizer.decode(ids[i : i + window]) for i in starts)
+        else:
+            windows.append(text)
     scores = _score_windows(pipe, windows)
     if len(windows) == 1:
         return list(scores[0] or [])

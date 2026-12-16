@@ -122,10 +122,17 @@ class CallScope:
     for any more is dropped before it reaches the model instead of being run anyway:
     under load that leftover work was what pushed the next requests past their own
     allowance.
+
+    ``client`` (tenant and agent) is who the call is for: the scheduler takes turns
+    between clients, so one client's long inputs cannot hold the model while another
+    client's checks time out. ``queued`` is True while the call waits on the shared
+    model, so a timeout can say it was queueing rather than slow.
     """
 
-    def __init__(self, deadline: float | None = None) -> None:
+    def __init__(self, deadline: float | None = None, client: str | None = None) -> None:
         self.deadline = deadline
+        self.client = client
+        self.queued = False
         self._lock = threading.Lock()
         self._abandoned = False
         self._callbacks: list[Callable[[], Any]] = []
@@ -204,9 +211,15 @@ class InferenceShed(RuntimeError):
 
 
 class _Job:
-    __slots__ = ("scorer", "texts", "future", "background", "enqueued")
+    __slots__ = ("scorer", "texts", "future", "background", "enqueued", "client", "pos", "rows")
 
-    def __init__(self, scorer: BatchedScorer, texts: list[str], background: bool) -> None:
+    def __init__(
+        self,
+        scorer: BatchedScorer,
+        texts: list[str],
+        background: bool,
+        client: str | None = None,
+    ) -> None:
         import time
         from concurrent.futures import Future
 
@@ -215,11 +228,18 @@ class _Job:
         self.future: Future = Future()
         self.background = background
         self.enqueued = time.perf_counter()
+        self.client = client
+        #: Texts before ``pos`` are in a pass already; their rows collect in ``rows``.
+        self.pos = 0
+        self.rows: list[Any] = []
+
+    def remaining_chars(self) -> int:
+        return sum(len(t) for t in self.texts[self.pos :])
 
 
 class InferenceScheduler:
     """One worker that runs every batched forward pass in the process, request-path
-    work first.
+    work first, taking turns between clients, shortest work first within a turn.
 
     Measured under 16 concurrent clients (one gateway process, MPS): with a worker per
     model, the advisory backstop model's passes, which run after the response, took
@@ -229,10 +249,22 @@ class InferenceScheduler:
     overlap, request-path jobs (FIFO across models) always go before background ones,
     a pass batches every queued job for the same model up to ``max_batch`` texts, and
     a job whose caller has given up is dropped before it reaches the model.
+
+    Measured with one client sending distinct 4,000-character inputs in a loop
+    (local/submissions/stala2027-failopen, cross_client.py): served first come first
+    served, each long input one unstoppable pass, another client's short checks
+    waited behind them and 25-100% of its attacks passed unexamined. So a pass holds at
+    most ``max_pass_chars`` of padded text (a long input goes a window per pass and is
+    dropped between passes once abandoned), the client served longest ago goes next,
+    and within a client the job with the least text left.
     """
 
-    def __init__(self, *, max_background: int = 256) -> None:
+    def __init__(self, *, max_background: int = 256, max_pass_chars: int = 1500) -> None:
         self.max_background = max_background
+        self.max_pass_chars = max_pass_chars
+        #: Pass number each client was last served in (the turn order).
+        self._served: dict[str | None, int] = {}
+        self._tick = 0
         self._cv = threading.Condition()
         self._urgent: collections.deque[_Job] = collections.deque()
         self._background: collections.deque[_Job] = collections.deque()
@@ -267,56 +299,91 @@ class InferenceScheduler:
         with self._cv:
             return {"request_path": len(self._urgent), "background": len(self._background)}
 
-    def _next_batch(self) -> list[_Job]:
-        """Under the condition: the next pass's jobs, all for one model, already
-        marked running (so a late `cancel()` cannot drop a job mid-pass)."""
+    def _priority(self, job: _Job) -> tuple:
+        return (self._served.get(job.client, 0), job.remaining_chars(), job.enqueued)
+
+    def _next_batch(self) -> list[tuple[_Job, int]]:
+        """Under the condition: the next pass, as (job, texts taken) pairs, all for one
+        model. A job whose last texts are taken is marked running (so a late
+        `cancel()` cannot drop it mid-pass) and leaves the queue; one with texts left
+        stays queued, and is dropped before its next pass if its caller gives up."""
         import time
 
         while True:
             while not self._urgent and not self._background:
                 self._cv.wait()
             queue = self._urgent if self._urgent else self._background
-            # Drop jobs whose caller already gave up, from the head.
-            while queue and not queue[0].future.set_running_or_notify_cancel():
-                queue.popleft()
-                self.stats["abandoned"] += 1
-            if not queue:
+            # Drop jobs whose caller already gave up (or that failed mid-way).
+            live = [job for job in queue if not job.future.done()]
+            self.stats["abandoned"] += len(queue) - len(live)
+            queue.clear()
+            if not live:
                 continue
-            head = queue.popleft()
-            jobs, count, keep = [head], len(head.texts), collections.deque()
-            limit = head.scorer.max_batch
-            while queue:
-                job = queue.popleft()
-                if job.scorer is not head.scorer or count + len(job.texts) > limit:
-                    keep.append(job)
+            live.sort(key=self._priority)
+            scorer = live[0].scorer
+            cap = self.max_pass_chars
+            picks: list[tuple[_Job, int]] = []
+            count = longest = 0
+            for job in live:
+                if job.scorer is not scorer:
                     continue
-                if not job.future.set_running_or_notify_cancel():
+                take = 0
+                for text in job.texts[job.pos :]:
+                    widest = max(longest, len(text))
+                    # The first text always goes, however long; later ones only while
+                    # the pass stays within its batch size and padded length.
+                    if count and (
+                        count + 1 > scorer.max_batch or (cap and (count + 1) * widest > cap)
+                    ):
+                        break
+                    take, count, longest = take + 1, count + 1, widest
+                if not take:
+                    continue
+                if (
+                    job.pos + take == len(job.texts)
+                    and not job.future.set_running_or_notify_cancel()
+                ):
                     self.stats["abandoned"] += 1
+                    count -= take
                     continue
-                jobs.append(job)
-                count += len(job.texts)
-            queue.extendleft(reversed(keep))
+                picks.append((job, take))
+            done = {id(job) for job, take in picks if job.pos + take == len(job.texts)}
+            queue.extend(job for job in live if id(job) not in done and not job.future.done())
+            if not picks:
+                continue
+            self._tick += 1
+            for job, _take in picks:
+                self._served[job.client] = self._tick
+            if len(self._served) > 4096:  # forget clients with nothing queued
+                waiting = {job.client for q in (self._urgent, self._background) for job in q}
+                self._served = {c: t for c, t in self._served.items() if c in waiting}
             now = time.perf_counter()
-            wait_ms = max((now - j.enqueued) * 1000 for j in jobs)
+            wait_ms = max((now - job.enqueued) * 1000 for job, _take in picks)
             self.stats["queue_wait_ms_max"] = max(self.stats["queue_wait_ms_max"], wait_ms)
-            return jobs
+            return picks
 
     def _run(self) -> None:
         while True:
             with self._cv:
-                jobs = self._next_batch()
-            scorer = jobs[0].scorer
-            batch = [text for job in jobs for text in job.texts]
+                picks = self._next_batch()
+                chunks = []
+                for job, take in picks:
+                    chunks.append(job.texts[job.pos : job.pos + take])
+                    job.pos += take
+            scorer = picks[0][0].scorer
+            batch = [text for chunk in chunks for text in chunk]
             try:
                 rows = scorer._forward(batch)
                 start = 0
-                for job in jobs:
-                    job.future.set_result(rows[start : start + len(job.texts)])
-                    start += len(job.texts)
+                for (job, take), _chunk in zip(picks, chunks, strict=True):
+                    job.rows.extend(rows[start : start + take])
+                    start += take
+                    if job.pos == len(job.texts):
+                        job.future.set_result(job.rows)
                 self.stats["passes"] += 1
                 self.stats["texts"] += len(batch)
             except Exception as exc:  # the callers see the failure, not the worker
-                for job in jobs:
+                for job, _take in picks:
                     if not job.future.done():
                         job.future.set_exception(exc)
 
@@ -330,7 +397,10 @@ def scheduler() -> InferenceScheduler:
     if _scheduler is None:
         with _load_lock:
             if _scheduler is None:
-                _scheduler = InferenceScheduler()
+                from agentfox.core.config import get_settings
+
+                cap = int(getattr(get_settings(), "classifier_max_pass_chars", 1500))
+                _scheduler = InferenceScheduler(max_pass_chars=cap)
     return _scheduler
 
 
@@ -388,18 +458,28 @@ class BatchedScorer:
             scope = current_scope()
             if scope is not None and scope.abandoned:
                 raise InferenceAbandoned("the pipeline stopped waiting before inference")
-            job = _Job(self, [texts[i] for i in missing], background=_background.get())
+            job = _Job(
+                self,
+                [texts[i] for i in missing],
+                background=_background.get(),
+                client=scope.client if scope is not None else None,
+            )
             (self._scheduler or scheduler()).submit(job)
             if scope is not None:
+                scope.queued = True
                 scope.on_abandon(job.future.cancel)
             try:
                 rows = job.future.result(timeout=scope.remaining_s() if scope else None)
             except (CancelledError, TimeoutError) as exc:
-                # Not started: it never will be. Started: it finishes and is ignored.
+                # Not started, or part-scored: the rest never will be. In its last
+                # pass: it finishes and is ignored.
                 job.future.cancel()
                 raise InferenceAbandoned(
                     "the pipeline stopped waiting before this text was scored"
                 ) from exc
+            # Left True on a timeout: the pipeline reads it to say the call queued.
+            if scope is not None:
+                scope.queued = False
             with self._cache_lock:
                 for i, row in zip(missing, rows, strict=True):
                     out[i] = row

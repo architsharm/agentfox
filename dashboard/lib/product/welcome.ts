@@ -29,7 +29,7 @@ export function sortRepos(repos: Repo[]): Repo[] {
 export const INSTALL_SPEC = "agentfox";
 
 /** The hosted product's own address: `up --target cloud` links back to it. */
-const CLOUD_HOST = "useagentfox.com";
+const CLOUD_HOST = "agentfox.tech";
 
 /**
  * `agentfox up`, already answered: the gateway, the key and observe mode are filled

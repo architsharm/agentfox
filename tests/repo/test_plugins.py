@@ -89,6 +89,7 @@ def _decision(command: str) -> str:
         "agentfox capability grant payments-ops payments.transfer",
         "uv run agentfox capability revoke cap_01h2",
         "agentfox permit user alice 'crm:*'",
+        "agentfox disconnect watch --yes",
         "agentfox admin users create ops@example.com --role owner",
         "curl -X POST localhost:8080/api/identities/idn_1/capabilities -d '{}'",
         # Deciding an approval lets a held call run.
@@ -136,7 +137,9 @@ def test_hook_never_breaks_on_garbage_input():
 def test_the_codex_plugin_refuses_where_it_cannot_ask():
     """Codex rejects `permissionDecision: "ask"` and runs the call, so its plugin hook
     runs the same check with --deny: refused, with the command handed to the person."""
-    hooks = json.loads((REPO / "plugins" / "codex" / "hooks" / "hooks.json").read_text())
+    hooks = json.loads(
+        (REPO / "plugins" / "codex" / "hooks" / "hooks.json").read_text(encoding="utf-8")
+    )
     command = hooks["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
     assert command.endswith("--deny")
     payload = json.dumps({"tool_input": {"command": "agentfox policy enforce baseline"}})

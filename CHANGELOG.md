@@ -11,7 +11,24 @@ the file it came from.
 
 ## [Unreleased]
 
+### Added
+- **A Kubernetes self-hosting guide** with plain manifests for the gateway and
+  dashboard, their Secrets and Services, readiness probes, optional test Postgres and
+  OPA, connecting a repository, and database-upgrade steps.
+- **`agentfox disconnect <project>`** disconnects an account-connected project from
+  the command line. After confirmation (or `--yes`), it calls the same
+  `DELETE /api/projects/{project}` route as the dashboard and prints the agents removed
+  plus the agents whose emptied guardrails can be restored after reconnecting.
+
 ### Changed
+- **AgentFox Cloud and the docs moved to agentfox.tech.** Every link the CLI, README and
+  packages print now points there. useagentfox.com is still recognised as Cloud, so a
+  project set up against the old address keeps working.
+- **Dashboard development auto-login is opt-in.** `next dev` signs in cookieless
+  requests only when `AGENTFOX_DEV_AUTO_LOGIN=1` is set alongside
+  `AGENTFOX_DEV_SESSION_TOKEN`; the token alone still powers `/dev/as/admin`, and
+  `/dev/as/fresh` is unchanged, so signed-out pages and the sign-in flow remain
+  reachable locally.
 - **The dashboard's dev-login variables moved to the `AGENTFOX_` prefix, with no
   fallback.** `dashboard/middleware.ts` now reads `AGENTFOX_DEV_SESSION_TOKEN` and
   `AGENTFOX_DEV_FRESH_TOKEN` (was `NOMETRIA_DEV_SESSION_TOKEN` /
@@ -19,8 +36,27 @@ the file it came from.
   silently stops auto-login and the `/dev/as/*` account switch during `next dev`.
 
 ### Fixed
+- **The injection classifier reads a structured tool result text by text.** Given JSON or YAML
+  from a tool, it scored the syntax and flagged ordinary records as a jailbreak. On the
+  `tool_result` surface each prose string is now scored on its own and the short strings
+  together; anything else is scored whole as before.
+- **The Vertex provider's defaults are ones Google still serves.** `vertex_model` is now
+  `gemini-3.5-flash-lite` (was `gemini-2.0-flash`, retired 2026-06-01) and
+  `vertex_location` is the `us` multi-region (was `us-central1`, which serves no current
+  Gemini model). `global`, `us` and `eu` now resolve to Google's hosts for them.
+- Spend for current Gemini models is priced instead of reported as $0, and
+  `gemini-2.5-flash-lite` is no longer priced as `gemini-2.5-flash`. The Vertex provider
+  counts a model's thinking tokens as output, as Google bills them.
+- **New agents registered without an environment inherit the gateway's configured
+  environment** (`Settings.environment`, itself `development` by default) rather than
+  being labelled `production`; an explicit or already-registered environment is unchanged.
+- `/api/attention` reports a shadow agent from its open registry finding only, so
+  resolving the finding removes it instead of leaving a duplicate attention item open.
 - `agents controls` and `agents list --stopped` exclude resumed agents while
   preserving quarantined and killed agents and their stop reasons.
+- The HTTP API reference and gateway guides now document the different refusal
+  contracts of `/v1/guard/tool_call` (HTTP 200 with a verdict) and `/v1/mcp/call`
+  (HTTP 403 as an MCP transport error).
 
 ## [0.5.4] - 2026-11-22
 

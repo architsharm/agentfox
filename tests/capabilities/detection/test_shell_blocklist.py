@@ -26,7 +26,9 @@ from agentfox.platform import packs
 from agentfox.platform.policy import PolicyDocument, PolicyInput
 from agentfox.platform.policy.engine import NativePolicyEngine
 
-CASES = json.loads((Path(__file__).parent / "fixtures" / "recursive_delete_cases.json").read_text())
+CASES = json.loads(
+    (Path(__file__).parent / "fixtures" / "recursive_delete_cases.json").read_text(encoding="utf-8")
+)
 
 
 def _blocked_delete(command: str) -> bool:
@@ -156,7 +158,9 @@ def test_a_metadata_url_under_an_unusual_key_reaches_the_action_summary():
 )
 def test_the_coding_agent_pack_acts_on_them(arguments, tool, rule):
     pack = packs.builtin_pack("coding-agent")
-    (doc,) = [PolicyDocument.from_yaml(p.read_text()) for p in pack.files("policies")]
+    (doc,) = [
+        PolicyDocument.from_yaml(p.read_text(encoding="utf-8")) for p in pack.files("policies")
+    ]
     action = summarise_actions(analyse_arguments(arguments, tool=tool), "development")
     result = NativePolicyEngine().evaluate(
         doc, PolicyInput(surface="tool_args", tool_key=tool, arguments=arguments, action=action)

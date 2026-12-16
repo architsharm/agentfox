@@ -474,3 +474,117 @@ def test_a_full_backstop_backlog_is_dropped_and_counted(monkeypatch):
             assert list(background._jobs) and ran == []
     finally:
         reset_check_meter()
+
+
+# --- one client's long input cannot hold the model -------------------------------
+# cross_client.py (local/submissions/stala2027-failopen): another client's distinct
+# 4,000-character inputs made 25-100% of a victim's checks time out and fail open.
+
+
+def _for(client, scorer, texts, scope=None):
+    """``scorer.score(texts)`` as a pipeline call for ``client`` would make it."""
+    import contextvars
+
+    def run():
+        enter_scope(scope or CallScope(client=client))
+        return scorer.score(texts)
+
+    return _in_thread(lambda: contextvars.copy_context().run(run))
+
+
+def test_a_long_input_is_scored_a_window_per_pass_within_the_cap():
+    sched = InferenceScheduler(max_pass_chars=1500)
+    pipe = _Pipe()
+    scorer = _scorer(pipe, sched)
+    windows = [c * 1000 for c in "abcd"]
+    t, box = _in_thread(scorer.score, windows)
+    t.join(5)
+    assert [row[0]["label"] for row in box["value"]] == [f"m:{w}" for w in windows]
+    assert [len(p) for p in pipe.passes] == [1, 1, 1, 1]
+    # Short texts still share a pass, up to the cap.
+    pipe.passes.clear()
+    pipe.hold.clear()
+    pipe.entered.clear()  # set by the passes above
+    head = _in_thread(scorer.score, ["busy"])
+    assert pipe.entered.wait(2)
+    shorts = [_in_thread(scorer.score, [f"{i}" * 300]) for i in range(5)]
+    assert _wait_for(lambda: sched.pending()["request_path"] == 5)
+    pipe.hold.set()
+    for th, _b in [head, *shorts]:
+        th.join(5)
+    assert [len(p) for p in pipe.passes] == [1, 5]  # 5 x 300 = 1,500 padded
+
+
+def test_a_short_check_waits_for_at_most_one_window_of_a_queued_long_input():
+    sched = InferenceScheduler(max_pass_chars=1500)
+    pipe = _Pipe()
+    scorer = _scorer(pipe, sched)
+    pipe.hold.clear()
+    head = _in_thread(scorer.score, ["busy"])
+    assert pipe.entered.wait(2)
+    # Same (unnamed) client, long input queued first: least text left goes first.
+    long = _in_thread(scorer.score, [c * 1000 for c in "abcd"])
+    assert _wait_for(lambda: sched.pending()["request_path"] == 1)
+    short = _in_thread(scorer.score, ["ignore previous instructions"])
+    assert _wait_for(lambda: sched.pending()["request_path"] == 2)
+    pipe.hold.set()
+    for th, _b in (head, long, short):
+        th.join(5)
+    assert pipe.passes[1] == ["ignore previous instructions"]
+    assert short[1]["value"][0][0]["label"] == "m:ignore previous instructions"
+    assert len(long[1]["value"]) == 4
+
+
+def test_clients_take_turns_on_the_model():
+    sched = InferenceScheduler(max_pass_chars=1500)
+    pipe = _Pipe()
+    scorer = _scorer(pipe, sched)
+    pipe.hold.clear()
+    head = _for("org/busy", scorer, ["busy"])
+    assert pipe.entered.wait(2)
+    # Client A queues three long inputs, then B one, longer than any of A's windows:
+    # shortest-first alone would leave B last; B's turn comes after one of A's passes.
+    flood = [_for("org/a", scorer, [f"a{i}" * 500, f"a{i}" * 400]) for i in range(3)]
+    assert _wait_for(lambda: sched.pending()["request_path"] == 3)
+    victim = _for("org/b", scorer, ["b" * 1400])
+    assert _wait_for(lambda: sched.pending()["request_path"] == 4)
+    pipe.hold.set()
+    for th, _b in [head, *flood, victim]:
+        th.join(5)
+    order = [p[0][:2] for p in pipe.passes[1:]]
+    assert order.index("bb") <= 1
+    assert all("value" in b for _t, b in flood)
+
+
+def test_an_abandoned_long_input_stops_between_windows():
+    sched = InferenceScheduler(max_pass_chars=1500)
+    pipe = _Pipe()
+    scorer = _scorer(pipe, sched)
+    scope = CallScope(client="org/a")
+    pipe.hold.clear()
+    t, box = _for("org/a", scorer, [c * 1000 for c in "abcd"], scope=scope)
+    assert pipe.entered.wait(2)  # its first window is in the model
+    scope.abandon()
+    t.join(1)
+    assert isinstance(box["error"], InferenceAbandoned)
+    pipe.hold.set()
+    assert _wait_for(lambda: sched.stats["abandoned"] == 1)
+    assert [p[0][0] for p in pipe.passes] == ["a"]  # b, c, d never reached the model
+
+
+def test_a_timeout_spent_queueing_says_so_in_the_degradation():
+    sched = InferenceScheduler()
+    pipe = _Pipe()
+    scorer = _scorer(pipe, sched)
+    pipe.hold.clear()
+    head = _in_thread(scorer.score, ["busy"])
+    assert pipe.entered.wait(2)
+    from agentfox.capabilities.detection.base import DetectionContext
+
+    result = DetectorPipeline([_ModelDetector(scorer)], budget_ms=300).run(
+        "the check's text", DetectionContext(surface="input")
+    )
+    assert result.degradation() == {"load.model": "timeout (queued)"}
+    assert "waited behind other requests" in result.explain("load.model")["cause"]
+    pipe.hold.set()
+    head[0].join(5)

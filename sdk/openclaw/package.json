@@ -4,7 +4,7 @@
   "description": "AgentFox for OpenClaw: check every tool call an OpenClaw agent makes before it runs.",
   "license": "Apache-2.0",
   "keywords": ["openclaw", "openclaw-plugin", "ai-agents", "agent-security", "guardrails", "tool-calling", "agentfox"],
-  "homepage": "https://useagentfox.com/docs/connect/openclaw",
+  "homepage": "https://agentfox.tech/docs/connect/openclaw",
   "bugs": { "url": "https://github.com/architsharm/agentfox/issues" },
   "repository": { "type": "git", "url": "https://github.com/architsharm/agentfox", "directory": "sdk/openclaw" },
   "type": "module",

@@ -65,6 +65,9 @@ def test_a_failed_tool_is_a_failed_step(client):
         ("gpt-4o", 2.50),
         ("openai/gpt-4.1-mini", 0.40),
         ("claude-sonnet-4-5", 3.00),
+        ("gemini-3.5-flash-lite", 0.30),
+        ("gemini-3.5-flash", 1.50),
+        ("models/gemini-2.5-flash-lite", 0.10),
     ],
 )
 def test_the_longest_matching_price_wins(model, expected_per_million_input):

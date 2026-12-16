@@ -176,11 +176,11 @@ def _record_serve(port: int) -> None:
     import json
     import os
 
-    from agentfox.core.config import get_settings
+    from agentfox.core.config import ensure_run_dir, get_settings
 
     path = _serve_record()
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
+        ensure_run_dir()
         path.write_text(
             json.dumps({"pid": os.getpid(), "port": port, "database": get_settings().database_url})
         )

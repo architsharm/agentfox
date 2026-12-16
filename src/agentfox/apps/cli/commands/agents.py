@@ -126,7 +126,9 @@ def agents_register(
     ),
     team: str | None = typer.Option(None, "--team", help="Owning team."),
     env: str | None = typer.Option(
-        None, "--env", help="Environment it runs in. Default: production, or its current one."
+        None,
+        "--env",
+        help="Environment it runs in. Default: the configured one, or its current one.",
     ),
     risk_tier: str | None = typer.Option(
         None,
@@ -159,9 +161,9 @@ def agents_register(
             name=name or "",
             owner_email=owner,
             owner_team=team,
-            # register_agent overwrites these two every call; keep what is there
+            environment=env,
+            # register_agent overwrites the risk tier every call; keep what is there
             # unless the operator said otherwise.
-            environment=env or (existing.environment if existing else "production"),
             risk_tier=risk_tier or (existing.risk_tier if existing else "limited"),
         )
         chain.append(

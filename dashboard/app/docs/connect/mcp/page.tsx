@@ -88,7 +88,9 @@ export default function Page() {
         <li>
           <strong>Any language:</strong> call <code>POST /v1/guard/tool_call</code> with the tool{" "}
           <code>mcp:&lt;server&gt;/&lt;tool&gt;</code> before you call the server, then send the result to{" "}
-          <code>POST /v1/mcp/call</code> to have it checked. See{" "}
+          <code>POST /v1/mcp/call</code> to have it checked. The pre-call guard answers every
+          decision, including a block, as HTTP 200 with a <code>verdict</code>; the MCP call
+          answers an allow as 200 and a block as a 403 error. See{" "}
           <Link href="/docs/connect/http">Any language (HTTP)</Link>.
         </li>
         <li>

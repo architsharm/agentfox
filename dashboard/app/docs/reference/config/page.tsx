@@ -325,6 +325,12 @@ const GROUPS: { id: string; title: string; rows: Row[] }[] = [
         "what": "Classifier scores kept per model, by hash of the text. 0 turns the cache off."
       },
       {
+        "key": "classifier_max_pass_chars",
+        "env": "AGENTFOX_CLASSIFIER_MAX_PASS_CHARS",
+        "def": "1500",
+        "what": "Most padded text (texts × longest, in characters) in one classifier forward pass. Long input is scored a window per pass, taking turns with other clients, so it cannot hold the model while their checks time out. 0: no cap."
+      },
+      {
         "key": "grounding_nli_model",
         "env": "AGENTFOX_GROUNDING_NLI_MODEL",
         "def": "cross-encoder/nli-deberta-v3-small",
@@ -507,13 +513,13 @@ const GROUPS: { id: string; title: string; rows: Row[] }[] = [
       {
         "key": "vertex_location",
         "env": "AGENTFOX_VERTEX_LOCATION",
-        "def": "us-central1",
-        "what": "Vertex region."
+        "def": "us",
+        "what": "Vertex location: global, the us or eu multi-region, or a single region."
       },
       {
         "key": "vertex_model",
         "env": "AGENTFOX_VERTEX_MODEL",
-        "def": "gemini-2.0-flash",
+        "def": "gemini-3.5-flash-lite",
         "what": "Vertex model."
       },
       {
@@ -1235,8 +1241,13 @@ python -c "from agentfox.core.config import Settings as S; s = S(); print(s.fail
         </tbody>
       </table></div>
       <p>
-        <code>/v1/guard/*</code> answer 200 with a <code>verdict</code> field for every
-        decision; 429 and 503 apply to every <code>/v1</code> route.
+        <code>/v1/guard/*</code> answers 200 with a <code>verdict</code> field for every
+        decision, including a block. <code>/v1/mcp/call</code> is the exception: an allow is
+        200, while a block is a 403 <code>agentfox_policy_violation</code> error because the
+        route sits in front of an MCP client rather than a verdict-reading decision caller. An
+        MCP escalation is returned in that same 403 envelope with <code>error.approval_id</code>;
+        the 428 row above is for the provider proxy routes. 429 and 503 apply to every{" "}
+        <code>/v1</code> route.
       </p>
       <h3 id="streaming">Streaming modes</h3>
       <div className="docs-table" tabIndex={0}><table>

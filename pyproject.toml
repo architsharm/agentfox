@@ -51,8 +51,8 @@ dependencies = [
 # no link back to its source, which for an Apache-2.0 control plane whose whole
 # argument is "read the code that decides" is the wrong omission to ship.
 [project.urls]
-Homepage = "https://useagentfox.com"
-Documentation = "https://useagentfox.com/docs"
+Homepage = "https://agentfox.tech"
+Documentation = "https://agentfox.tech/docs"
 Source = "https://github.com/architsharm/agentfox"
 Issues = "https://github.com/architsharm/agentfox/issues"
 Changelog = "https://github.com/architsharm/agentfox/releases"

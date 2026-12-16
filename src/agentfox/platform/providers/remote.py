@@ -46,7 +46,24 @@ _PRICING: dict[str, tuple[float, float]] = {
     "claude-3-5-sonnet": (3.00, 15.00),
     "claude-haiku-4": (1.00, 5.00),
     "claude-3-5-haiku": (0.80, 4.00),
+    # Gemini: Google's list prices on 2026-12-01 for prompts up to 200k tokens. The
+    # 3.6, 3.7 and 3.8 Flash rows are the list price; a promotion halves it to 2026-12-31.
+    # shortcut: global-endpoint prices, Vertex bills Gemini 3 and later 10% more on any
+    # other location; add a per-location factor if spend has to match the invoice.
+    "gemini-4-neon": (3.00, 15.00),
+    "gemini-4-carbon": (4.00, 20.00),
+    "gemini-4-argon": (4.00, 20.00),
+    "gemini-4-hydrogen": (1.50, 7.50),
+    "gemini-3.8-flash": (1.50, 7.50),
+    "gemini-3.7-flash": (1.50, 7.50),
+    "gemini-3.6-flash": (1.50, 7.50),
+    "gemini-3.5-flash-lite": (0.30, 2.50),
+    "gemini-3.5-flash": (1.50, 9.00),
+    "gemini-3.1-flash-lite": (0.25, 1.50),
+    "gemini-3.1-pro": (2.00, 12.00),
+    "gemini-3-flash": (0.50, 3.00),
     "gemini-2.5-pro": (1.25, 10.00),
+    "gemini-2.5-flash-lite": (0.10, 0.40),
     "gemini-2.5-flash": (0.30, 2.50),
 }
 

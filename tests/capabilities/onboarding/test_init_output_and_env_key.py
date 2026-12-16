@@ -43,7 +43,7 @@ def test_a_found_agent_gets_one_line_not_the_whole_list(tmp_path):
     assert "FAQ Agent" in out
     assert "Missing something?" not in out
     assert "Missing an agent or tool?" in out
-    assert "useagentfox.com/docs/discover" in out
+    assert "agentfox.tech/docs/discover" in out
 
 
 def test_nothing_found_prints_what_mapping_recognises(tmp_path):

@@ -1,0 +1,21 @@
+# Keep text files LF in every working tree, including Windows checkouts.
+* text=auto eol=lf
+
+# Never normalize binary payloads.
+*.whl binary
+*.png binary
+*.onnx binary
+*.webp binary
+*.pdf binary
+*.gz binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.tar binary
+*.tgz binary
+*.mp4 binary
+*.wasm binary
+*.woff binary
+*.woff2 binary

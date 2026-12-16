@@ -381,3 +381,29 @@ def test_governed_mcp_call_over_the_gateway(client):
     body = response.json()["error"]
     assert body["type"] == "agentfox_policy_violation"
     assert body["explanation"]["summary"]
+
+
+def test_an_escalated_mcp_call_over_the_gateway_is_a_403_with_the_approval_id(client):
+    client.post(
+        f"/api/mcp-servers/{SERVER}/tools",
+        json={"tools": TOOLS},
+        headers=as_user("priya@example.com"),
+    ).raise_for_status()
+    granted = client.post(
+        "/api/agents/support-triage/access",
+        json={"tool_key": tool_key(SERVER, "search_docs"), "requires_approval": True},
+        headers=as_user("admin@example.com"),
+    )
+    assert granted.status_code == 201, granted.text
+
+    response = client.post(
+        "/v1/mcp/call",
+        json={"server": SERVER, "tool": "search_docs", "arguments": {"q": "x"}},
+        headers={"X-AgentFox-Agent": "support-triage"},
+    )
+
+    assert response.status_code == 403, response.text
+    body = response.json()["error"]
+    assert body["type"] == "agentfox_policy_violation"
+    assert body["verdict"] == "escalate"
+    assert body["approval_id"]

@@ -1,6 +1,6 @@
 """The three commands a new user runs, and nothing else.
 
-The rest of the CLI is thirteen verbs (`agentfox --help`) over about a hundred
+The rest of the CLI is fifteen verbs (`agentfox --help`) over about a hundred
 subcommands, which is right for an operator running a governance programme and
 wrong for the first ten minutes. Someone
 evaluating this should be able to type three words and understand their exposure:

@@ -59,8 +59,10 @@ from agentfox.platform.registry.service import (
 _WORLD_PACKS = ("customer-support", "payments/refunds")
 # The support desk and the payments desk come from their capability packs'
 # `fixtures/world.yaml` (customer-support, payments/refunds); the HR screening agent
-# has no pack yet and is declared here. Read from the built-in packs whatever the
-# project or the maturity setting says, so the demo world is the same everywhere.
+# has no pack yet and is declared here. They are explicitly production: the demo's
+# irreversible-action examples exercise production-only risk behavior rather than the
+# local gateway default. Read from the built-in packs whatever the project or the
+# maturity setting says, so the demo world is the same everywhere.
 _WORLDS = [builtin_pack(pack_id).fixture("world") for pack_id in _WORLD_PACKS]
 
 TOOLS: list[dict[str, Any]] = [
@@ -81,6 +83,7 @@ AGENTS: list[dict[str, Any]] = [
         "name": "HR Screening Assistant",
         "purpose": "Reviews candidate CVs and produces a hiring suitability score for recruiters.",
         "owner_email": None,
+        "environment": "production",
         "risk_tier": "limited",  # will be re-classified to high by the risk engine
         "framework": "crewai",
         "declared_models": ["echo-1"],

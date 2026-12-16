@@ -26,7 +26,7 @@ describe("upCommand", () => {
   });
 
   it("targets cloud only on the hosted product", () => {
-    expect(upCommand({ ...base, siteUrl: "https://useagentfox.com" })).toContain("--target cloud");
+    expect(upCommand({ ...base, siteUrl: "https://agentfox.tech" })).toContain("--target cloud");
     expect(upCommand({ ...base, siteUrl: "not a url" })).toContain("--target self-hosted");
   });
 });

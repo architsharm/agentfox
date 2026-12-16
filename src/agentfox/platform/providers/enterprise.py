@@ -316,6 +316,21 @@ class VertexProvider(_HttpProvider):
         credentials.refresh(google.auth.transport.requests.Request())
         return credentials.token
 
+    def _url(self, model: str) -> str:
+        settings = self._settings()
+        location = settings.vertex_location
+        # Only a single region is `<region>-aiplatform`: Google gives the global
+        # endpoint no prefix and the us/eu multi-regions a host of their own.
+        host = {
+            "global": "aiplatform.googleapis.com",
+            "us": "aiplatform.us.rep.googleapis.com",
+            "eu": "aiplatform.eu.rep.googleapis.com",
+        }.get(location, f"{location}-aiplatform.googleapis.com")
+        return (
+            f"https://{host}/v1/projects/{settings.vertex_project}/locations/{location}"
+            f"/publishers/google/models/{model}:generateContent"
+        )
+
     def complete(self, request: CompletionRequest) -> CompletionResponse:
         if not self.available():
             raise RuntimeError(
@@ -340,13 +355,8 @@ class VertexProvider(_HttpProvider):
         if request.max_tokens:
             body["generationConfig"]["maxOutputTokens"] = request.max_tokens
 
-        url = (
-            f"https://{settings.vertex_location}-aiplatform.googleapis.com/v1/projects/"
-            f"{settings.vertex_project}/locations/{settings.vertex_location}/publishers/google/"
-            f"models/{model}:generateContent"
-        )
         r = http().post(
-            url,
+            self._url(model),
             json=body,
             headers={"Authorization": f"Bearer {self._token()}"},
             timeout=request.timeout_s or self.timeout_s,
@@ -357,7 +367,10 @@ class VertexProvider(_HttpProvider):
         parts = (candidate.get("content") or {}).get("parts") or []
         usage = data.get("usageMetadata") or {}
         input_tokens = int(usage.get("promptTokenCount", 0))
-        output_tokens = int(usage.get("candidatesTokenCount", 0))
+        # Gemini reports its thinking apart from the candidates and bills both as output.
+        output_tokens = int(usage.get("candidatesTokenCount", 0)) + int(
+            usage.get("thoughtsTokenCount", 0)
+        )
         return CompletionResponse(
             text="".join(p.get("text", "") for p in parts),
             model=model,

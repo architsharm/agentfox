@@ -51,7 +51,7 @@ def test_requirements_installs_a_wheel_that_exists(requirements: str, vendor_dir
     req_path = REPO_ROOT / requirements
     vendor = REPO_ROOT / vendor_dir
 
-    names = WHEEL_LINE.findall(req_path.read_text())
+    names = WHEEL_LINE.findall(req_path.read_text(encoding="utf-8"))
     assert len(names) == 1, (
         f"{requirements} should install exactly one agentfox wheel, found {names}"
     )
@@ -86,7 +86,7 @@ def test_the_wheel_version_matches_the_package_version() -> None:
     definition, whatever its contents."""
     import tomllib
 
-    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+    pyproject = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     version = pyproject["project"]["version"]
 
     for _requirements, vendor_dir in DEPLOYMENTS:

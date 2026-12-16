@@ -46,8 +46,8 @@ export default function Page() {
    the dashboard (the agent's Access tab), or run \`agentfox permit grant <agent> tickets.close\`.",
  "explanation":{..., "dispute":{"endpoint":"POST /api/guardrails/feedback", ...}}}`}</Output>
       <p>
-        A verdict is a 200 with a body, not an error status: your code reads{" "}
-        <code>verdict</code> and decides. On a fresh install every library watches, so{" "}
+        On <code>/v1/guard/tool_call</code>, a verdict is a 200 with a body, not an
+        error status: your code reads <code>verdict</code> and decides. On a fresh install every library watches, so{" "}
         <code>verdict</code> is <code>allow</code> and <code>effective_verdict</code> says
         what it would have done: nothing is granted yet, so default-deny would refuse it, and
         the reason says how to fix it. Once <code>agentfox policy enforce tool-containment</code>{" "}
@@ -87,8 +87,11 @@ export default function Page() {
         </tbody>
       </table></div>
       <p>
-        Every decision is a 200 with a <code>verdict</code>. An <code>escalate</code> carries{" "}
-        <code>approval_id</code> and a <code>reason</code>: do not run the tool yet.
+        Every decision is a 200 with a <code>verdict</code>, including a block: run the tool
+        only on <code>allow</code>. An <code>escalate</code> carries <code>approval_id</code>{" "}
+        and a <code>reason</code> in the same 200 body: do not run the tool yet. This route is
+        a decision API, so its caller reads the verdict rather than treating a refusal as an
+        HTTP error.
       </p>
 
       <h3 id="approvals">Redeeming an approval</h3>
@@ -103,11 +106,18 @@ export default function Page() {
       <p>
         Send <code>server</code>, <code>tool</code>, <code>arguments</code>, optional{" "}
         <code>provenance</code>, and the <code>result</code> you got: the gateway never dials
-        the server. It answers with <code>result</code> (possibly redacted),{" "}
+        the server. An allow is HTTP 200 with <code>result</code> (possibly redacted),{" "}
         <code>key</code> (<code>mcp:&lt;server&gt;/&lt;tool&gt;</code>), <code>allowed</code>{" "}
-        and the <code>pre</code> and <code>post</code> decisions, or 403 when it refuses. The
-        side effect has already happened by then, so authorise a tool that changes something
-        first with <code>/v1/guard/tool_call</code>.
+        and the <code>pre</code> and <code>post</code> decisions. A block is HTTP 403 with{" "}
+        <code>error.type</code> <code>agentfox_policy_violation</code>; do not retry it. An
+        escalation uses the same 403 error envelope with <code>error.verdict</code>{" "}
+        <code>escalate</code> and <code>error.approval_id</code>, not a 200 decision body like{" "}
+        <code>/v1/guard/tool_call</code> and not the provider proxy&apos;s 428. The split is
+        deliberate and is implemented in <code>src/agentfox/apps/gateway/routes/inline.py</code>: MCP clients
+        expect an HTTP error, while <code>/v1/guard/tool_call</code> is a decision API whose
+        caller reads <code>verdict</code>. The side effect has already happened by the time a
+        result is checked, so authorise a tool that changes something first with{" "}
+        <code>/v1/guard/tool_call</code>.
       </p>
       <p>
         <code>POST /api/mcp-servers/&#123;name&#125;/tools</code> registers a listing. A changed

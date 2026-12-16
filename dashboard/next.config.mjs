@@ -42,7 +42,7 @@ const nextConfig = {
   // on the new page; this is the only list of them. Each points at the final page, never
   // at another redirect. Docs pages are listed in lib/docs/pages.ts.
   async redirects() {
-    return [
+    const moved = [
       ["/docs/install", "/docs/reference/install"],
       ["/docs/plugin", "/docs/connect/coding-agents"],
       ["/docs/guides/walkthrough", "/docs/quickstart/cli"],
@@ -107,6 +107,15 @@ const nextConfig = {
       ["/lp", "/"],
       ["/lp/:path*", "/"],
     ].map(([source, destination]) => ({ source, destination, permanent: true }));
+    // useagentfox.com keeps showing the public website (applications already out
+    // carry that address), but the product lives on agentfox.tech only: one place to
+    // sign in, one session cookie.
+    const oldHost = [{ type: "host", value: "(www\\.)?useagentfox\\.com" }];
+    return [
+      { source: "/app/:path*", has: oldHost, destination: "https://agentfox.tech/app/:path*", permanent: false },
+      { source: "/login", has: oldHost, destination: "https://agentfox.tech/login", permanent: false },
+      ...moved,
+    ];
   },
 };
 export default nextConfig;

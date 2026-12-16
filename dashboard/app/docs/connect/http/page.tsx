@@ -70,6 +70,11 @@ export default function Page() {
             <code>verdict</code>: run the tool only on <code>allow</code>. On <code>escalate</code>, wait
             for the <code>approval_id</code> to be decided. On <code>block</code>, do not run it.
           </p>
+          <p>
+            Do not apply that contract to <code>/v1/mcp/call</code>: it is an MCP transport
+            route, so an allow is a 200 but a block is a 403 error. The guard route is a
+            decision API; the MCP route sits in front of a client that expects an HTTP error.
+          </p>
         </Step>
 
         <Step title="See it in the app">
