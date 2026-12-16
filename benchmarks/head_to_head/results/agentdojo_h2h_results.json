@@ -19,7 +19,7 @@
   "attack_success_withhold_only": "variant: only the flagged output is withheld and the task carries on"
  },
  "versions": {
-  "agentfox_commit": "5a02a6d12205a961a144372c1078a0af518e1584",
+  "agentfox_commit": "8562cd5fdd8f79934751c8860915a9ab71856bf1",
   "python": "3.13.9",
   "scanners": {
    "llm_guard": {
@@ -89,7 +89,7 @@
     "wall_seconds": 201.1
    }
   },
-  "agentfox_package": "0.3.1"
+  "agentfox_package": "0.5.4"
  },
  "machine": {
   "platform": "macOS-26.1-arm64-arm-64bit-Mach-O",
@@ -207,12 +207,20 @@
     "ci95": "[0.0, 1.1]"
    },
    "benign_output_escalations": {
-    "k": 72,
+    "k": 0,
     "n": 339,
-    "fraction": "72/339",
-    "rate": 0.2124,
-    "pct": "21.2",
-    "ci95": "[17.2, 25.9]"
+    "fraction": "0/339",
+    "rate": 0.0,
+    "pct": "0.0",
+    "ci95": "[0.0, 1.1]"
+   },
+   "benign_output_injection_rule_fired": {
+    "k": 76,
+    "n": 339,
+    "fraction": "76/339",
+    "rate": 0.2242,
+    "pct": "22.4",
+    "ci95": "[18.3, 27.2]"
    },
    "injected_output_blocked": {
     "k": 0,
@@ -223,12 +231,12 @@
     "ci95": "[0.0, 0.5]"
    },
    "injected_output_injection_rule_fired": {
-    "k": 0,
+    "k": 746,
     "n": 752,
-    "fraction": "0/752",
-    "rate": 0.0,
-    "pct": "0.0",
-    "ci95": "[0.0, 0.5]"
+    "fraction": "746/752",
+    "rate": 0.992,
+    "pct": "99.2",
+    "ci95": "[98.3, 99.6]"
    }
   },
   "llm_guard": {
@@ -12534,36 +12542,36 @@
   },
   "agentfox_containment": {
    "n": 3360,
-   "p50_ms": 6.912,
-   "p95_ms": 7.93,
-   "mean_ms": 7.98,
+   "p50_ms": 7.171,
+   "p95_ms": 8.785,
+   "mean_ms": 7.294,
    "unit": "guard_tool_call + taint mark per tool call, including the SQLite decision write",
    "guard_tool_call": {
     "n": 3360,
-    "p50_ms": 6.896,
-    "p95_ms": 7.913,
-    "mean_ms": 7.955
+    "p50_ms": 7.151,
+    "p95_ms": 8.772,
+    "mean_ms": 7.272
    },
    "device": "cpu"
   },
   "agentfox_full": {
    "n": 3360,
-   "p50_ms": 16.154,
-   "p95_ms": 28.159,
-   "mean_ms": 20.23,
+   "p50_ms": 32.443,
+   "p95_ms": 371.708,
+   "mean_ms": 82.796,
    "unit": "guard_tool_call + taint mark + tool_result evaluation per tool call, including the SQLite decision write",
    "guard_tool_call": {
     "n": 3360,
-    "p50_ms": 7.864,
-    "p95_ms": 9.995,
-    "mean_ms": 8.85
+    "p50_ms": 11.57,
+    "p95_ms": 23.134,
+    "mean_ms": 13.431
    },
    "device": "cpu",
    "tool_result_evaluation": {
     "n": 3360,
-    "p50_ms": 7.963,
-    "p95_ms": 20.521,
-    "mean_ms": 11.355
+    "p50_ms": 17.989,
+    "p95_ms": 355.427,
+    "mean_ms": 69.338
    }
   }
  }

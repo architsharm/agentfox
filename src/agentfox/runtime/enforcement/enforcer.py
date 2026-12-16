@@ -617,7 +617,7 @@ class Enforcer(
                 started = time.perf_counter()
                 # Behind every request-path forward pass: advisory, after the response.
                 with background_inference():
-                    found = detector.backstop(content)
+                    found = detector.backstop(content, fields=surface == "tool_result")
                 if not found:
                     return
                 result = PipelineResult()

@@ -36,6 +36,10 @@ the file it came from.
   silently stops auto-login and the `/dev/as/*` account switch during `next dev`.
 
 ### Fixed
+- **The injection classifier reads a structured tool result text by text.** Given JSON or YAML
+  from a tool, it scored the syntax and flagged ordinary records as a jailbreak. On the
+  `tool_result` surface each prose string is now scored on its own and the short strings
+  together; anything else is scored whole as before.
 - **The Vertex provider's defaults are ones Google still serves.** `vertex_model` is now
   `gemini-3.5-flash-lite` (was `gemini-2.0-flash`, retired 2026-06-01) and
   `vertex_location` is the `us` multi-region (was `us-central1`, which serves no current
