@@ -325,6 +325,12 @@ const GROUPS: { id: string; title: string; rows: Row[] }[] = [
         "what": "Classifier scores kept per model, by hash of the text. 0 turns the cache off."
       },
       {
+        "key": "classifier_max_pass_chars",
+        "env": "AGENTFOX_CLASSIFIER_MAX_PASS_CHARS",
+        "def": "1500",
+        "what": "Most padded text (texts × longest, in characters) in one classifier forward pass. Long input is scored a window per pass, taking turns with other clients, so it cannot hold the model while their checks time out. 0: no cap."
+      },
+      {
         "key": "grounding_nli_model",
         "env": "AGENTFOX_GROUNDING_NLI_MODEL",
         "def": "cross-encoder/nli-deberta-v3-small",
